@@ -1,8 +1,8 @@
-#include "sets/Parser.h"
+#include "Parser.h"
 
 #include <stdexcept>
 
-#include "sets/Syntax.h"
+#include "Syntax.h"
 
 namespace sets::detail {
 namespace {

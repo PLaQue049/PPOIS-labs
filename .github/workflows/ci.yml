@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+jobs:
+  test:
+    name: Тесты, покрытие, линтер
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка инструментов
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cppcheck doxygen cmake g++
+          pip install gcovr
+
+      # --- СТАТИЧЕСКИЙ АНАЛИЗ ---
+      - name: Статический анализ BigInt (cppcheck)
+        working-directory: lab1/Long_int_wSign
+        run: >
+          cppcheck --enable=warning,style,performance,portability --std=c++17
+          --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
+          --error-exitcode=1 -I include src
+
+      - name: Статический анализ Set (cppcheck)
+        working-directory: lab1/Set
+        run: >
+          cppcheck --enable=warning,style,performance,portability --std=c++17
+          --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
+          --error-exitcode=1 -I include src
+
+      # --- BIGINT (ПАПКА LONG_INT_WSIGN) ---
+      - name: Конфигурация BigInt с покрытием
+        working-directory: lab1/Long_int_wSign
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+
+      - name: Сборка BigInt
+        working-directory: lab1/Long_int_wSign
+        run: cmake --build build -j
+
+      - name: Запуск тестов BigInt
+        working-directory: lab1/Long_int_wSign
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Проверка покрытия BigInt (не менее 90%)
+        working-directory: lab1/Long_int_wSign
+        run: >
+          gcovr -r . --object-directory build
+          --exclude 'tests/.*' --exclude '.*_deps.*' --exclude 'src/main.cpp'
+          --print-summary --fail-under-line 90
+
+      # --- SET (ПАПКА SET) ---
+      - name: Конфигурация Set с покрытием
+        working-directory: lab1/Set
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DBUILD_TESTS=ON
+
+      - name: Сборка Set
+        working-directory: lab1/Set
+        run: cmake --build build -j
+
+      - name: Запуск тестов Set
+        working-directory: lab1/Set
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Проверка покрытия Set (не менее 90%)
+        working-directory: lab1/Set
+        run: >
+          gcovr -r . --object-directory build
+          --exclude 'tests/.*' --exclude '.*_deps/.*' --exclude 'src/main.cpp'
+          --print-summary --fail-under-line 90
+
+      # --- ГЕНЕРАЦИЯ ДОКУМЕНТАЦИИ (DOXYGEN) ---
+      - name: Генерация документации Set
+        working-directory: lab1/Set
+        run: doxygen Doxyfile
+
+      - name: Генерация документации BigInt
+        working-directory: lab1/Long_int_wSign
+        run: doxygen Doxyfile
+
+      # --- ПУБЛИКАЦИЯ ДОКУМЕНТАЦИИ ---
+      - name: Публикация документации Set
+        uses: actions/upload-artifact@v4
+        with:
+          name: Set-docs
+          path: lab1/Set/docs/html
+
+      - name: Публикация документации BigInt
+        uses: actions/upload-artifact@v4
+        with:
+          name: BigInt-docs
+          path: lab1/Long_int_wSign/docs/html
+
+  release:
+    name: Сборка релиза (${{ matrix.os }})
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      # --- СБОРКА БИНАРНИКОВ БЕЗ ТЕСТОВ ---
+      - name: Сборка Release BigInt
+        working-directory: lab1/Long_int_wSign
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+          cmake --build build --config Release -j
+
+      - name: Сборка Release Set
+        working-directory: lab1/Set
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
+          cmake --build build --config Release -j
+
+      # --- УПАКОВКА ---
+      - name: Упаковка (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p release_linux
+          cp lab1/Long_int_wSign/build/bigint_app release_linux/
+          cp lab1/Set/build/sets_app release_linux/
+          tar -czf labs-linux.tar.gz -C release_linux .
+
+      - name: Упаковка (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release_win | Out-Null
+          Copy-Item lab1/Long_int_wSign/build/Release/bigint_app.exe release_win/
+          Copy-Item lab1/Set/build/Release/sets_app.exe release_win/
+          Compress-Archive -Path release_win/* -DestinationPath labs-windows.zip
+
+      - name: Публикация в Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            labs-linux.tar.gz
+            labs-windows.zip

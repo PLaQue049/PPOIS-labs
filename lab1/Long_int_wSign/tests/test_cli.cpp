@@ -3,7 +3,7 @@
 #include <sstream>
 #include <string>
 
-#include "cli/Cli.h"
+#include "Cli.h"
 
 namespace {
 
@@ -21,7 +21,7 @@ bool contains(const std::string& text, const std::string& part) {
 
 }  // namespace
 
-TEST_CASE("Меню: выход и пустой ввод", "[cli]") {
+TEST_CASE("BigIntCli: exit and empty input", "[cli]") {
     SECTION("выход по нулю") {
         const std::string output = runMenuWith("0\n");
         CHECK(contains(output, "Длинное целое со знаком"));
@@ -34,7 +34,7 @@ TEST_CASE("Меню: выход и пустой ввод", "[cli]") {
     }
 }
 
-TEST_CASE("Меню: арифметика", "[cli]") {
+TEST_CASE("BigIntCli: arithmetic", "[cli]") {
     SECTION("сложение") {
         CHECK(contains(runMenuWith("1\n2\n3\n0\n"), "2 + 3 = 5"));
     }
@@ -64,7 +64,7 @@ TEST_CASE("Меню: арифметика", "[cli]") {
     }
 }
 
-TEST_CASE("Меню: сравнение, инкремент, приведение, факториал", "[cli]") {
+TEST_CASE("BigIntCli: compare, increment, cast, factorial", "[cli]") {
     SECTION("сравнение") {
         const std::string output = runMenuWith("5\n1\n2\n0\n");
         CHECK(contains(output, "a == b: нет"));
@@ -91,7 +91,7 @@ TEST_CASE("Меню: сравнение, инкремент, приведени�
     }
 }
 
-TEST_CASE("Меню: обработка ошибок", "[cli]") {
+TEST_CASE("BigIntCli: error handling", "[cli]") {
     SECTION("неизвестный пункт") {
         CHECK(contains(runMenuWith("77\n0\n"), "Нет такого пункта меню"));
     }

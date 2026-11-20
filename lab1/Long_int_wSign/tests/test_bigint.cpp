@@ -6,7 +6,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "bigint/BigInt.h"
+#include "BigInt.h"
 
 using bigint::BigInt;
 
@@ -23,7 +23,7 @@ const std::string SECOND_BIG = "987654321098765432109876543210";
 
 }  // namespace
 
-TEST_CASE("Конструкторы и строковое представление", "[construct]") {
+TEST_CASE("BigInt: constructors and string representation", "[construct]") {
     SECTION("по умолчанию создаётся ноль") {
         const BigInt zero;
         CHECK(zero.isZero());
@@ -63,7 +63,7 @@ TEST_CASE("Конструкторы и строковое представлен
     }
 }
 
-TEST_CASE("Копирование и присваивание", "[copy]") {
+TEST_CASE("BigInt: copy and assignment", "[copy]") {
     const BigInt original{std::string(FIRST_BIG)};
 
     SECTION("конструктор копирования создаёт независимую копию") {
@@ -98,7 +98,7 @@ TEST_CASE("Копирование и присваивание", "[copy]") {
     }
 }
 
-TEST_CASE("Сравнение", "[compare]") {
+TEST_CASE("BigInt: comparison", "[compare]") {
     const BigInt negativeBig{std::string("-" + FIRST_BIG)};
     const BigInt positiveBig{std::string(FIRST_BIG)};
 
@@ -145,7 +145,7 @@ TEST_CASE("Сравнение", "[compare]") {
     }
 }
 
-TEST_CASE("Сложение", "[add]") {
+TEST_CASE("BigInt: addition", "[add]") {
     SECTION("числа одного знака") {
         CHECK((BigInt(2) + BigInt(3)).toString() == "5");
         CHECK((BigInt(-2) + BigInt(-3)).toString() == "-5");
@@ -190,7 +190,7 @@ TEST_CASE("Сложение", "[add]") {
     }
 }
 
-TEST_CASE("Вычитание", "[subtract]") {
+TEST_CASE("BigInt: subtraction", "[subtract]") {
     SECTION("простые случаи") {
         CHECK((BigInt(10) - BigInt(3)).toString() == "7");
         CHECK((BigInt(3) - BigInt(10)).toString() == "-7");
@@ -230,7 +230,7 @@ TEST_CASE("Вычитание", "[subtract]") {
     }
 }
 
-TEST_CASE("Умножение", "[multiply]") {
+TEST_CASE("BigInt: multiplication", "[multiply]") {
     SECTION("знаки") {
         CHECK((BigInt(6) * BigInt(7)).toString() == "42");
         CHECK((BigInt(-6) * BigInt(7)).toString() == "-42");
@@ -272,7 +272,7 @@ TEST_CASE("Умножение", "[multiply]") {
     }
 }
 
-TEST_CASE("Деление и остаток", "[divide]") {
+TEST_CASE("BigInt: division and remainder", "[divide]") {
     SECTION("целые частные") {
         CHECK((BigInt(42) / BigInt(6)).toString() == "7");
         CHECK((BigInt(42) % BigInt(6)).toString() == "0");
@@ -336,7 +336,7 @@ TEST_CASE("Деление и остаток", "[divide]") {
     }
 }
 
-TEST_CASE("Инкремент и декремент", "[increment]") {
+TEST_CASE("BigInt: increment and decrement", "[increment]") {
     SECTION("префиксный инкремент возвращает новое значение") {
         BigInt value(9);
         CHECK((++value).toString() == "10");
@@ -369,7 +369,7 @@ TEST_CASE("Инкремент и декремент", "[increment]") {
     }
 }
 
-TEST_CASE("Приведение к long long", "[convert]") {
+TEST_CASE("BigInt: cast to long long", "[convert]") {
     SECTION("значения в диапазоне") {
         CHECK(static_cast<long long>(BigInt(0)) == 0);
         CHECK(static_cast<long long>(BigInt(12345)) == 12345);
@@ -392,7 +392,7 @@ TEST_CASE("Приведение к long long", "[convert]") {
     }
 }
 
-TEST_CASE("Ввод и вывод в поток", "[stream]") {
+TEST_CASE("BigInt: stream I/O", "[stream]") {
     SECTION("вывод") {
         std::ostringstream out;
         out << BigInt(std::string("-" + FIRST_BIG));
@@ -435,7 +435,7 @@ TEST_CASE("Ввод и вывод в поток", "[stream]") {
     }
 }
 
-TEST_CASE("Сверка со встроенной арифметикой на случайных числах", "[random]") {
+TEST_CASE("BigInt: random arithmetic comparison", "[random]") {
     std::mt19937_64 generator(RANDOM_SEED);
     std::uniform_int_distribution<long long> distribution(-SMALL_RANGE, SMALL_RANGE);
 
@@ -456,7 +456,7 @@ TEST_CASE("Сверка со встроенной арифметикой на с
     }
 }
 
-TEST_CASE("Тождества для очень больших чисел", "[random]") {
+TEST_CASE("BigInt: identities for large numbers", "[random]") {
     std::mt19937_64 generator(RANDOM_SEED);
     std::uniform_int_distribution<int> digit(0, 9);
     const auto randomNumber = [&](int length) {

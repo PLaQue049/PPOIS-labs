@@ -1,4 +1,4 @@
-#include "bigint/BigInt.h"
+#include "BigInt.h"
 
 #include <algorithm>
 #include <istream>

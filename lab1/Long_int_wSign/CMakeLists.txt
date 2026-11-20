@@ -10,9 +10,9 @@ option(ENABLE_COVERAGE "Собирать с инструментацией по�
 
 # Библиотека: класс BigInt и консольное меню (без main, чтобы её можно было тестировать).
 add_library(bigint_lib
-    src/bigint/BigInt.cpp
-    src/cli/Cli.cpp)
-target_include_directories(bigint_lib PUBLIC src)
+    src/BigInt.cpp
+    src/Cli.cpp)
+target_include_directories(bigint_lib PUBLIC include src)
 
 if(MSVC)
     target_compile_options(bigint_lib PUBLIC /W4 /utf-8)
@@ -26,7 +26,7 @@ if(ENABLE_COVERAGE AND NOT MSVC)
 endif()
 
 # Консольное приложение.
-add_executable(bigint_app src/cli/main.cpp)
+add_executable(bigint_app src/main.cpp)
 target_link_libraries(bigint_app PRIVATE bigint_lib)
 
 # Unit-тесты.

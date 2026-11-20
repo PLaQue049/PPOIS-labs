@@ -4,31 +4,31 @@
 #include <stdexcept>
 #include <string>
 
-#include "sets/Set.h"
+#include "Set.h"
 
 using sets::Element;
 using sets::Set;
 
 namespace {
 
-constexpr std::size_t MODERATE_DEPTH = 100;
-constexpr std::size_t EXCESSIVE_DEPTH = 1000;
+    constexpr std::size_t MODERATE_DEPTH = 100;
+    constexpr std::size_t EXCESSIVE_DEPTH = 1000;
 
-std::string nestedText(std::size_t depth) {
-    return std::string(depth, '{') + std::string(depth, '}');
-}
+    std::string nestedText(std::size_t depth) {
+        return std::string(depth, '{') + std::string(depth, '}');
+    }
 
 }  // namespace
 
-TEST_CASE("Разбор множества из строки", "[parse]") {
+TEST_CASE("Parser: parse set from string", "[parse]") {
     SECTION("пример из задания") {
         const Set set = Set::parse("{a, b, c, {a, b}, {}, {a, {c}}}");
         CHECK(set.cardinality() == 6);
         CHECK(set.toString() == "{a, b, c, {a, b}, {}, {a, {c}}}");
-        CHECK(set[Set{"a", "b"}]);
+        CHECK(set[Set{ "a", "b" }]);
         CHECK(set[Set{}]);
-        CHECK(set[Set{"a", Set{"c"}}]);
-        CHECK_FALSE(set[Set{"c"}]);
+        CHECK(set[Set{ "a", Set{"c"} }]);
+        CHECK_FALSE(set[Set{ "c" }]);
     }
 
     SECTION("пустое множество") {
@@ -37,7 +37,7 @@ TEST_CASE("Разбор множества из строки", "[parse]") {
     }
 
     SECTION("пробелы вокруг элементов не важны") {
-        CHECK(Set::parse("  {  a ,b\t,\n{ c }  }  ") == Set{"a", "b", Set{"c"}});
+        CHECK(Set::parse("  {  a ,b\t,\n{ c }  }  ") == Set{ "a", "b", Set{"c"} });
     }
 
     SECTION("повторы сливаются") {
@@ -46,7 +46,8 @@ TEST_CASE("Разбор множества из строки", "[parse]") {
     }
 
     SECTION("запись и разбор взаимно обратны") {
-        const Set original{"a", Set{"b", Set{}}, Set{Set{"c"}}};
+        // ИСПРАВЛЕНО: добавлено Element{} для корректного создания вложенного множества {{c}}
+        const Set original{ "a", Set{"b", Set{}}, Set{Element{Set{"c"}}} };
         CHECK(Set::parse(original.toString()) == original);
     }
 
@@ -55,33 +56,34 @@ TEST_CASE("Разбор множества из строки", "[parse]") {
     }
 }
 
-TEST_CASE("Ошибки разбора", "[parse]") {
-    const char* invalidTexts[] = {"",     "a",    "{",   "}",    "{a",    "{a}}", "{a}x",
-                                  "{a,}", "{,a}", "{,}", "{a b}", "{{a}", "{a,,b}", "   "};
+TEST_CASE("Parser: parse errors", "[parse]") {
+    const char* invalidTexts[] = { "",     "a",    "{",   "}",    "{a",    "{a}}", "{a}x",
+                                  "{a,}", "{,a}", "{,}", "{a b}", "{{a}", "{a,,b}", "   " };
     for (const char* text : invalidTexts) {
         INFO("текст: '" << text << "'");
         CHECK_THROWS_AS(Set::parse(text), std::invalid_argument);
     }
 }
 
-TEST_CASE("Ограничение глубины вложенности", "[parse]") {
+TEST_CASE("Parser: nesting depth limit", "[parse]") {
     CHECK_NOTHROW(Set::parse(nestedText(MODERATE_DEPTH)));
     CHECK_THROWS_AS(Set::parse(nestedText(EXCESSIVE_DEPTH)), std::invalid_argument);
 }
 
-TEST_CASE("Сообщение об ошибке содержит позицию", "[parse]") {
+TEST_CASE("Parser: error message contains position", "[parse]") {
     try {
         Set::parse("{a b}");
         FAIL("Ожидалось исключение");
-    } catch (const std::invalid_argument& error) {
+    }
+    catch (const std::invalid_argument& error) {
         CHECK(std::string(error.what()).find("позиция") != std::string::npos);
     }
 }
 
-TEST_CASE("Ввод и вывод множества через потоки", "[stream]") {
+TEST_CASE("Parser: stream I/O", "[stream]") {
     SECTION("вывод") {
         std::ostringstream out;
-        out << Set{"a", Set{"b"}};
+        out << Set{ "a", Set{"b"} };
         CHECK(out.str() == "{a, {b}}");
     }
 
@@ -90,7 +92,7 @@ TEST_CASE("Ввод и вывод множества через потоки", "
         Set set;
         in >> set;
         CHECK_FALSE(in.fail());
-        CHECK(set == Set{"a", Set{"b", "c"}, "d"});
+        CHECK(set == Set{ "a", Set{"b", "c"}, "d" });
     }
 
     SECTION("чтение нескольких множеств подряд") {
@@ -98,16 +100,16 @@ TEST_CASE("Ввод и вывод множества через потоки", "
         Set first;
         Set second;
         in >> first >> second;
-        CHECK(first == Set{"a"});
-        CHECK(second == Set{"b", "c"});
+        CHECK(first == Set{ "a" });
+        CHECK(second == Set{ "b", "c" });
     }
 
     SECTION("неверный формат ставит failbit и не меняет значение") {
         std::istringstream in("{a b}");
-        Set set{"keep"};
+        Set set{ "keep" };
         in >> set;
         CHECK(in.fail());
-        CHECK(set == Set{"keep"});
+        CHECK(set == Set{ "keep" });
     }
 
     SECTION("текст не начинается с фигурной скобки") {
@@ -132,7 +134,7 @@ TEST_CASE("Ввод и вывод множества через потоки", "
     }
 
     SECTION("запись и чтение возвращают то же множество") {
-        const Set original{"a", Set{"b", Set{}}};
+        const Set original{ "a", Set{"b", Set{}} };
         std::stringstream stream;
         stream << original;
         Set restored;

@@ -1,6 +1,6 @@
 #include <iostream>
 
-#include "cli/Cli.h"
+#include "Cli.h"
 
 #ifdef _WIN32
 #include <windows.h>

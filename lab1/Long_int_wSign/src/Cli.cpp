@@ -1,4 +1,4 @@
-#include "cli/Cli.h"
+#include "Cli.h"
 
 #include <algorithm>
 #include <array>
@@ -8,7 +8,7 @@
 #include <ostream>
 #include <stdexcept>
 
-#include "bigint/BigInt.h"
+#include "BigInt.h"
 
 namespace cli {
 namespace {

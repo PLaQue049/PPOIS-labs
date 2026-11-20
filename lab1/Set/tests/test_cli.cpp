@@ -3,7 +3,7 @@
 #include <sstream>
 #include <string>
 
-#include "cli/Cli.h"
+#include "Cli.h"
 
 namespace {
 
@@ -21,7 +21,7 @@ bool contains(const std::string& text, const std::string& part) {
 
 }  // namespace
 
-TEST_CASE("Меню: запуск и выход", "[cli]") {
+TEST_CASE("Cli: start and exit", "[cli]") {
     SECTION("выход по нулю") {
         const std::string output = runMenuWith("0\n");
         CHECK(contains(output, "Канторовские множества"));
@@ -37,13 +37,13 @@ TEST_CASE("Меню: запуск и выход", "[cli]") {
     }
 }
 
-TEST_CASE("Меню: задание и просмотр множеств", "[cli]") {
+TEST_CASE("Cli: set and view sets", "[cli]") {
     const std::string output = runMenuWith("1\n{a, b, {c}}\n2\n{b}\n3\n0\n");
     CHECK(contains(output, "A = {a, b, {c}}"));
     CHECK(contains(output, "B = {b}"));
 }
 
-TEST_CASE("Меню: операции с элементами", "[cli]") {
+TEST_CASE("Cli: element operations", "[cli]") {
     SECTION("добавление") {
         const std::string output = runMenuWith("4\na\n4\na\n3\n0\n");
         CHECK(contains(output, "Элемент добавлен в A"));
@@ -76,7 +76,7 @@ TEST_CASE("Меню: операции с элементами", "[cli]") {
     }
 }
 
-TEST_CASE("Меню: операции над множествами", "[cli]") {
+TEST_CASE("Cli: set operations", "[cli]") {
     const std::string setup = "1\n{a, b, c}\n2\n{b, c, d}\n";
 
     SECTION("объединение") {
@@ -103,7 +103,7 @@ TEST_CASE("Меню: операции над множествами", "[cli]") {
     }
 }
 
-TEST_CASE("Меню: обработка ошибок", "[cli]") {
+TEST_CASE("Cli: error handling", "[cli]") {
     SECTION("неизвестный пункт") {
         CHECK(contains(runMenuWith("99\n0\n"), "Нет такого пункта меню"));
     }

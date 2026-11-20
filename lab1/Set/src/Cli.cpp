@@ -1,4 +1,4 @@
-#include "cli/Cli.h"
+#include "Cli.h"
 
 #include <algorithm>
 #include <array>
@@ -11,7 +11,7 @@
 #include <stdexcept>
 #include <string>
 
-#include "sets/Set.h"
+#include "Set.h"
 
 namespace cli {
 namespace {

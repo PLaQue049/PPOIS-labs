@@ -1,12 +1,12 @@
-#include "sets/Element.h"
+#include "Element.h"
 
 #include <algorithm>
 #include <ostream>
 #include <stdexcept>
 
-#include "sets/Parser.h"
-#include "sets/Set.h"
-#include "sets/Syntax.h"
+#include "Parser.h"
+#include "Set.h"
+#include "Syntax.h"
 
 namespace sets {
 namespace {

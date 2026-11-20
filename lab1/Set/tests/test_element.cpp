@@ -4,12 +4,12 @@
 #include <stdexcept>
 #include <string>
 
-#include "sets/Set.h"
+#include "Set.h"
 
 using sets::Element;
 using sets::Set;
 
-TEST_CASE("Element: атомы", "[element]") {
+TEST_CASE("Element: atoms", "[element]") {
     SECTION("создание атома из const char* и std::string") {
         const Element fromLiteral("a");
         const Element fromString(std::string("abc"));
@@ -30,7 +30,7 @@ TEST_CASE("Element: атомы", "[element]") {
     }
 }
 
-TEST_CASE("Element: вложенные множества", "[element]") {
+TEST_CASE("Element: nested sets", "[element]") {
     const Element nested(Set{"a", "b"});
 
     SECTION("элемент-множество") {
@@ -44,7 +44,7 @@ TEST_CASE("Element: вложенные множества", "[element]") {
     }
 }
 
-TEST_CASE("Element: равенство", "[element]") {
+TEST_CASE("Element: equality", "[element]") {
     CHECK(Element("a") == Element("a"));
     CHECK(Element("a") != Element("b"));
     CHECK(Element(Set{"a", "b"}) == Element(Set{"b", "a"}));
@@ -53,7 +53,7 @@ TEST_CASE("Element: равенство", "[element]") {
     CHECK(Element(Set{"a"}) != Element("a"));
 }
 
-TEST_CASE("Element: копирование и перемещение", "[element][copy]") {
+TEST_CASE("Element: copy and move", "[element][copy]") {
     const Element original(Set{"a", Set{"b"}});
 
     SECTION("конструктор копирования делает независимую копию") {
@@ -99,7 +99,7 @@ TEST_CASE("Element: копирование и перемещение", "[element
     }
 }
 
-TEST_CASE("Element: разбор и вывод", "[element]") {
+TEST_CASE("Element: parse and output", "[element]") {
     SECTION("разбор атома и множества") {
         CHECK(Element::parse("a") == Element("a"));
         CHECK(Element::parse("  {a, {b}}  ") == Element(Set{"a", Set{"b"}}));

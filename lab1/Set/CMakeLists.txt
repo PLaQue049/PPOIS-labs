@@ -10,11 +10,11 @@ option(ENABLE_COVERAGE "Собирать с инструментацией по�
 
 # Библиотека: классы Set и Element и консольное меню (без main, чтобы её можно было тестировать).
 add_library(sets_lib
-    src/sets/Element.cpp
-    src/sets/Set.cpp
-    src/sets/Parser.cpp
-    src/cli/Cli.cpp)
-target_include_directories(sets_lib PUBLIC src)
+    src/Element.cpp
+    src/Set.cpp
+    src/Parser.cpp
+    src/Cli.cpp)
+target_include_directories(sets_lib PUBLIC include src)
 
 if(MSVC)
     target_compile_options(sets_lib PUBLIC /W4 /utf-8)
@@ -28,7 +28,7 @@ if(ENABLE_COVERAGE AND NOT MSVC)
 endif()
 
 # Консольное приложение.
-add_executable(sets_app src/cli/main.cpp)
+add_executable(sets_app src/main.cpp)
 target_link_libraries(sets_app PRIVATE sets_lib)
 
 # Unit-тесты.

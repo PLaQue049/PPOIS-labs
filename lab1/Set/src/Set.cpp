@@ -1,4 +1,4 @@
-#include "sets/Set.h"
+#include "Set.h"
 
 #include <algorithm>
 #include <istream>
@@ -6,8 +6,8 @@
 #include <ostream>
 #include <stdexcept>
 
-#include "sets/Parser.h"
-#include "sets/Syntax.h"
+#include "Parser.h"
+#include "Syntax.h"
 
 namespace sets {
 namespace {
