@@ -1,0 +1,4 @@
+var searchData=
+[
+  ['set_0',['Set',['../classsets_1_1_set.html#a1490f85a15eadb1094ad296d6f7c99c9',1,'sets::Set::Set()=default'],['../classsets_1_1_set.html#a4313e0b22775cf5600aab9dfd93b9a16',1,'sets::Set::Set(std::initializer_list&lt; Element &gt; elements)'],['../classsets_1_1_set.html#ab4c41100b0880fec35d08b70cfbad6df',1,'sets::Set::Set(const Set &amp;other)=default'],['../classsets_1_1_set.html#a4b84748e909a990bf70d01c880e3e0f7',1,'sets::Set::Set(Set &amp;&amp;other) noexcept=default'],['../classcli_1_1_set.html#a1490f85a15eadb1094ad296d6f7c99c9',1,'cli::Set::Set()=default'],['../classcli_1_1_set.html#a4313e0b22775cf5600aab9dfd93b9a16',1,'cli::Set::Set(std::initializer_list&lt; Element &gt; elements)'],['../classcli_1_1_set.html#ab4c41100b0880fec35d08b70cfbad6df',1,'cli::Set::Set(const Set &amp;other)=default'],['../classcli_1_1_set.html#a4b84748e909a990bf70d01c880e3e0f7',1,'cli::Set::Set(Set &amp;&amp;other) noexcept=default']]]
+];
