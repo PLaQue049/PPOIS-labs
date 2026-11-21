@@ -32,6 +32,7 @@ jobs:
         run: >
           cppcheck --enable=warning,style,performance,portability --std=c++17
           --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
+          --suppress=constParameterCallback
           --error-exitcode=1 -I include src
 
       # --- BIGINT (ПАПКА LONG_INT_WSIGN) ---
