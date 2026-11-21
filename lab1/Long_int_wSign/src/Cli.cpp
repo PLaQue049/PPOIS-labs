@@ -97,13 +97,19 @@ void handleCompare(std::istream& in, std::ostream& out) {
 void handleIncrementDecrement(std::istream& in, std::ostream& out) {
     const BigInt original = readBigInt(in, out, "Число: ");
     BigInt value = original;
+
     out << "++x = " << ++value << '\n';
     value = original;
-    out << "x++ = " << value++ << ", после: " << value << '\n';
+
+    const BigInt previousInc = value++;
+    out << "x++ = " << previousInc << ", после: " << value << '\n';
+
     value = original;
     out << "--x = " << --value << '\n';
     value = original;
-    out << "x-- = " << value-- << ", после: " << value << '\n';
+
+    const BigInt previousDec = value--;
+    out << "x-- = " << previousDec << ", после: " << value << '\n';
 }
 
 void handleConvert(std::istream& in, std::ostream& out) {
