@@ -4,6 +4,9 @@
 клиенты и их документы, склад, тарифы и промокоды, бронирование, договоры аренды, платежи и залог,
 штрафы за просрочку, повреждения и страховка, обслуживание техники, персонал, отзывы, уведомления и отчёты.
 
+Сценарий работы (класс `RentalService`): регистрация клиента → бронь → оформление договора с оплатой и залогом →
+выдача предмета → возврат (штрафы, повреждения, возврат залога, ремонт) → отзыв и отчёты.
+
 ## Подробное описание классов
 
 ### Время (`Dates.h`)
@@ -247,3 +250,160 @@
 - Поля: `payments_`, `nextPaymentId_`
 - Методы: `count`, `incomeOn`, `nextPaymentId`, `paymentsOf`, `record`, `refundedTotal`, `totalIncome`
 - Ассоциации: Money, Payment, Period
+
+### Договоры аренды (`Contract.h`)
+
+**RentalContract** — Договор аренды.
+
+- Поля: `id_`, `customer_`, `item_`, `period_`, `totalPrice_`, `deposit_`, `status_`, `returnedOn_`
+- Методы: `activate`, `cancel`, `close`, `extend`, `isActive`, `isOverdueOn`, `overdueDays`, `plannedDays`, `remainingDays`
+- Ассоциации: Customer, Date, Deposit, Money, Period, RentalItem
+
+**ContractRegistry** — Реестр договоров.
+
+- Поля: `contracts_`, `nextId_`
+- Методы: `activeCount`, `activeOf`, `all`, `byItem`, `find`, `open`, `overdueOn`
+- Ассоциации: Customer, Date, Deposit, Money, Period, RentalContract, RentalItem
+
+### Обслуживание и страхование (`Maintenance.h`)
+
+**ConditionReport** — Отчёт о состоянии предмета после осмотра.
+
+- Поля: `itemId_`, `inspectedOn_`, `wearLevel_`, `notes_`, `damaged_`
+- Методы: `requiresRepair`, `summary`, `wearIncreaseFrom`
+- Ассоциации: Date
+
+**MaintenanceTask** — Задача обслуживания или ремонта предмета.
+
+- Поля: `id_`, `itemId_`, `description_`, `cost_`, `dueOn_`, `status_`
+- Методы: `complete`, `isDone`, `isOverdueOn`, `postpone`, `start`
+- Ассоциации: Date, Money
+
+**MaintenanceLog** — Журнал обслуживания.
+
+- Поля: `tasks_`, `nextId_`
+- Методы: `completeTask`, `overdueTasks`, `pendingCount`, `schedule`, `task`, `tasksForItem`, `totalCost`
+- Ассоциации: Date, MaintenanceTask, Money
+
+**InsurancePolicy** — Страховой полис на аренду.
+
+- Поля: `id_`, `contractId_`, `coveragePercent_`, `premium_`, `validPeriod_`
+- Методы: `coveredAmount`, `isActiveOn`, `premiumFor`, `uncoveredAmount`
+- Ассоциации: Date, Money, Period
+
+**DamageClaim** — Заявка на возмещение ущерба.
+
+- Поля: `id_`, `contractId_`, `report_`, `estimatedCost_`, `status_`
+- Методы: `approve`, `assess`, `reject`, `settle`
+- Ассоциации: ConditionReport, Date, Deposit, InsurancePolicy, Money
+
+### Персонал и пункт проката (`Staff.h`)
+
+**Employee** — Сотрудник проката.
+
+- Поля: `id_`, `name_`, `position_`, `monthlySalary_`, `hiredOn_`, `active_`
+- Методы: `annualSalary`, `dismiss`, `raiseSalary`, `yearsOfService`
+- Ассоциации: Date, Money
+
+**Manager** : Employee — Менеджер: утверждает скидки и аренду.
+
+- Поля: `discountLimitPercent_`, `approvedCount_`
+- Методы: `approveDiscount`, `approveRental`, `canApproveDiscount`
+- Ассоциации: Customer, Date, Employee, RentalItem
+
+**Technician** : Employee — Техник: осматривает и обслуживает предметы.
+
+- Поля: `specialization_`, `inspectionsDone_`
+- Методы: `canService`, `inspect`, `performMaintenance`
+- Ассоциации: ConditionReport, Date, Employee, MaintenanceTask, Money, RentalItem
+
+**RentalPoint** — Пункт проката: адрес, склад и сотрудники.
+
+- Поля: `name_`, `address_`, `inventory_`, `employees_`, `openingHour_`, `closingHour_`
+- Методы: `dismiss`, `findManager`, `hire`, `isOpenAt`, `monthlyPayroll`, `staffCount`
+- Ассоциации: Address, Employee, Inventory, Manager, Money
+
+### Акты выдачи и возврата (`Handover.h`)
+
+**HandoverAct** — Акт выдачи предмета клиенту.
+
+- Поля: `contract_`, `employee_`, `report_`, `date_`, `signed_`
+- Методы: `hasDamage`, `sign`
+- Ассоциации: ConditionReport, Date, Employee, RentalContract
+
+**ReturnReport** — Отчёт о возврате предмета: просрочка, состояние, штрафы.
+
+- Поля: `contract_`, `returnedOn_`, `report_`, `penalties_`
+- Методы: `addPenalty`, `hasDamage`, `isLate`, `lateDays`, `totalPenalties`
+- Ассоциации: ConditionReport, Date, Money, Penalty, RentalContract
+
+### Отзывы и уведомления (`Feedback.h`)
+
+**Review** — Отзыв клиента о предмете.
+
+- Поля: `customerId_`, `itemId_`, `rating_`, `text_`, `writtenOn_`
+- Методы: `isNegative`, `isPositive`, `shortText`
+- Ассоциации: Date
+
+**ReviewBoard** — Доска отзывов.
+
+- Поля: `reviews_`
+- Методы: `add`, `averageRating`, `count`, `positiveShare`, `reviewsFor`, `topRated`
+- Ассоциации: Review
+
+**Notification** — Уведомление клиенту.
+
+- Поля: `recipientId_`, `text_`, `createdOn_`, `read_`
+- Методы: `isOlderThan`, `markRead`
+- Ассоциации: Date
+
+**NotificationCenter** — Центр уведомлений.
+
+- Поля: `notifications_`
+- Методы: `count`, `markAllRead`, `notifyOverdue`, `purgeOlderThan`, `send`, `unreadFor`
+- Ассоциации: Date, Notification, RentalContract
+
+### Отчёты (`Reports.h`)
+
+**ReportGenerator** — Формирует отчёты по прокату. Хранит ссылки на реестры, которые должны жить дольше генератора.
+
+- Поля: `contracts_`, `ledger_`, `inventory_`
+- Методы: `averageContractPrice`, `mostRentedItem`, `overdueReport`, `revenue`, `summary`, `utilization`
+- Ассоциации: ContractRegistry, Date, Inventory, Ledger, Money, Period, RentalItem
+
+### Сервис (фасад) (`Service.h`)
+
+**ReturnCondition** — Состояние предмета при возврате, сообщаемое сотрудником.
+
+- Поля: `wearAdded`, `damaged`, `notes`, `damageCost`
+- Методы: —
+- Ассоциации: Money
+
+**RentalService** — Сервис проката: связывает клиентов, склад, брони, договоры и платежи в единые сценарии.
+
+- Поля: `clock_`, `customers_`, `inventory_`, `calendar_`, `contracts_`, `ledger_`, `maintenance_`, `notifications_`, `reviews_`, `tariff_`, `tax_`, `promoCodes_`, `contractMethods_`, `policies_`, `nextPolicyId_`, `nextClaimId_`
+- Методы: `addPromoCode`, `advanceDays`, `bookItem`, `cancelBooking`, `extendRental`, `finishMaintenance`, `insureContract`, `leaveReview`, `overdueContracts`, `quote`, `returnItem`, `sendToMaintenance`, `setTariff`, `startRental`
+- Ассоциации: Booking, BookingCalendar, Clock, ContractRegistry, CustomerRegistry, InsurancePolicy, Inventory, Ledger, MaintenanceLog, MaintenanceTask, Money, NotificationCenter, PaymentMethod, Period, PromoCode, RentalContract, ReturnCondition, ReturnReport, ReviewBoard, Tariff, TaxCalculator
+
+## Исключения
+
+Все исключения наследуются от `RentalException` (она, в свою очередь, от `std::runtime_error`).
+
+- **BookingConflictException** — Бронирование пересекается с уже существующим.
+- **BookingNotFoundException** — Бронирование не найдено.
+- **ContractNotFoundException** — Договор аренды не найден.
+- **CustomerBlockedException** — Клиент заблокирован или не имеет права арендовать.
+- **CustomerNotFoundException** — Клиент не найден в реестре.
+- **DepositException** — Ошибка операции с залогом.
+- **InsufficientFundsException** — Недостаточно средств для оплаты.
+- **InvalidCustomerDataException** — Некорректные данные клиента, адреса или контактов.
+- **InvalidDocumentException** — Некорректный или просроченный документ.
+- **InvalidItemDataException** — Некорректные данные предмета проката.
+- **InvalidPeriodException** — Некорректная дата или период аренды.
+- **InvalidPromoCodeException** — Промокод недействителен или исчерпан.
+- **InvalidReviewException** — Некорректный отзыв.
+- **InvalidStateException** — Недопустимый переход между состояниями объекта.
+- **ItemNotAvailableException** — Предмет сейчас недоступен для аренды.
+- **ItemNotFoundException** — Предмет проката не найден.
+- **PaymentException** — Ошибка проведения платежа.
+- **RentalException** — Базовое исключение предметной области «Прокат».
