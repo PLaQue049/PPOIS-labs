@@ -7,6 +7,80 @@
 Сценарий работы (класс `RentalService`): регистрация клиента → бронь → оформление договора с оплатой и залогом →
 выдача предмета → возврат (штрафы, повреждения, возврат залога, ремонт) → отзыв и отчёты.
 
+## Итоговая статистика
+
+| Показатель | Требование | Факт |
+|---|---|---|
+| Классы | не менее 50 | 57 |
+| Поля | не менее 150 | 194 |
+| Поведения | не менее 100 | 282 |
+| Ассоциации | не менее 30 | 162 |
+| Собственные исключения | не менее 12 | 18 |
+
+## Таблица классов
+
+Формат: `Класс | Поля | Методы | Ассоциации`.
+
+| Класс | Модуль | Поля | Методы | Ассоциации (связанные классы) |
+|---|---|---|---|---|
+| Booking | Booking.h | 6 | 6 | Customer, Date, Period, RentalItem |
+| BookingCalendar | Booking.h | 2 | 8 | Booking, Customer, Date, Period, RentalItem |
+| Address | Contacts.h | 4 | 3 | — |
+| ContactInfo | Contacts.h | 2 | 4 | — |
+| RentalContract | Contract.h | 8 | 9 | Customer, Date, Deposit, Money, Period, RentalItem |
+| ContractRegistry | Contract.h | 2 | 7 | Customer, Date, Deposit, Money, Period, RentalContract, RentalItem |
+| LoyaltyCard | Customer.h | 2 | 4 | Money |
+| Customer | Customer.h | 9 | 9 | Address, ContactInfo, Date, DriverLicense, LoyaltyCard |
+| CustomerRegistry | Customer.h | 2 | 7 | Address, ContactInfo, Customer, Date |
+| Date | Dates.h | 3 | 10 | — |
+| Period | Dates.h | 2 | 6 | Date |
+| Clock | Dates.h | 1 | 2 | Date |
+| IdentityDocument | Documents.h | 3 | 5 | Date |
+| DriverLicense | Documents.h | 1 | 3 | Date, IdentityDocument |
+| Review | Feedback.h | 5 | 3 | Date |
+| ReviewBoard | Feedback.h | 1 | 6 | Review |
+| Notification | Feedback.h | 4 | 2 | Date |
+| NotificationCenter | Feedback.h | 1 | 6 | Date, Notification, RentalContract |
+| PaymentMethod | Finance.h | 0 | 3 | Money |
+| CashMethod | Finance.h | 1 | 3 | Money, PaymentMethod |
+| CardMethod | Finance.h | 3 | 5 | Money, PaymentMethod |
+| Payment | Finance.h | 6 | 4 | Date, Money, PaymentMethod |
+| Deposit | Finance.h | 3 | 5 | Money |
+| Penalty | Finance.h | 4 | 3 | Money |
+| InvoiceLine | Finance.h | 2 | 1 | Money |
+| Invoice | Finance.h | 5 | 6 | Date, InvoiceLine, Money, TaxCalculator |
+| Ledger | Finance.h | 2 | 7 | Money, Payment, Period |
+| HandoverAct | Handover.h | 5 | 2 | ConditionReport, Date, Employee, RentalContract |
+| ReturnReport | Handover.h | 4 | 5 | ConditionReport, Date, Money, Penalty, RentalContract |
+| Inventory | Inventory.h | 2 | 13 | Accessory, Money, RentalItem |
+| Category | Items.h | 3 | 2 | Money |
+| RentalItem | Items.h | 6 | 13 | Category, Money |
+| Bicycle | Items.h | 2 | 2 | Money, RentalItem |
+| Car | Items.h | 4 | 7 | Money, RentalItem |
+| Tool | Items.h | 2 | 5 | Money, RentalItem |
+| Scooter | Items.h | 2 | 5 | RentalItem |
+| Accessory | Items.h | 4 | 4 | Money |
+| ConditionReport | Maintenance.h | 5 | 3 | Date |
+| MaintenanceTask | Maintenance.h | 6 | 5 | Date, Money |
+| MaintenanceLog | Maintenance.h | 2 | 7 | Date, MaintenanceTask, Money |
+| InsurancePolicy | Maintenance.h | 5 | 4 | Date, Money, Period |
+| DamageClaim | Maintenance.h | 5 | 4 | ConditionReport, Date, Deposit, InsurancePolicy, Money |
+| Money | Money.h | 1 | 9 | — |
+| PricingPolicy | Pricing.h | 0 | 2 | Money, Period |
+| FlatPricing | Pricing.h | 0 | 2 | Money, Period, PricingPolicy |
+| DiscountPricing | Pricing.h | 2 | 3 | Money, Period, PricingPolicy |
+| SeasonalPricing | Pricing.h | 2 | 3 | Money, Period, PricingPolicy |
+| Tariff | Pricing.h | 3 | 2 | Money, Period, PricingPolicy |
+| PromoCode | Pricing.h | 5 | 4 | Date, Money, Period |
+| TaxCalculator | Pricing.h | 1 | 3 | Money |
+| ReportGenerator | Reports.h | 3 | 6 | ContractRegistry, Date, Inventory, Ledger, Money, Period, RentalItem |
+| ReturnCondition | Service.h | 4 | 0 | Money |
+| RentalService | Service.h | 16 | 14 | Booking, BookingCalendar, Clock, ContractRegistry, CustomerRegistry, InsurancePolicy, Inventory, Ledger, MaintenanceLog, MaintenanceTask, Money, NotificationCenter, PaymentMethod, Period, PromoCode, RentalContract, ReturnCondition, ReturnReport, ReviewBoard, Tariff, TaxCalculator |
+| Employee | Staff.h | 6 | 4 | Date, Money |
+| Manager | Staff.h | 2 | 3 | Customer, Date, Employee, RentalItem |
+| Technician | Staff.h | 2 | 3 | ConditionReport, Date, Employee, MaintenanceTask, Money, RentalItem |
+| RentalPoint | Staff.h | 6 | 6 | Address, Employee, Inventory, Manager, Money |
+
 ## Подробное описание классов
 
 ### Время (`Dates.h`)
@@ -407,3 +481,4 @@
 - **ItemNotFoundException** — Предмет проката не найден.
 - **PaymentException** — Ошибка проведения платежа.
 - **RentalException** — Базовое исключение предметной области «Прокат».
+
