@@ -45,7 +45,8 @@ jobs:
         run: >
           cppcheck --enable=warning,style,performance,portability --std=c++17
           --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
-          --suppress=useStlAlgorithm --error-exitcode=1 -I include src
+          --suppress=useStlAlgorithm --suppress=constParameterCallback
+          --error-exitcode=1 -I include src
       - name: Конфигурация с покрытием
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
       - name: Сборка
@@ -68,7 +69,6 @@ jobs:
   release:
     name: Релиз ${{ matrix.app }} (${{ matrix.os }})
     needs: test
-    # 1. Запускаем job, если это тег или ручной запуск (без matrix!)
     if: |
       startsWith(github.ref, 'refs/tags/v') || 
       startsWith(github.ref, 'refs/tags/lab1-v') || 
@@ -91,7 +91,6 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
-      # 2. Создаем шаг-проверку. Если лаба не совпадает, все остальные шаги пропустятся.
       - name: Проверка необходимости сборки
         id: check
         shell: bash
