@@ -9,7 +9,7 @@
 using namespace rental;
 using support::day;
 
-TEST_CASE("Address: создание и сравнение", "[address]") {
+TEST_CASE("Address: creation and comparison", "[address]") {
     const Address address = support::address();
     CHECK(address.fullAddress() == "125009, Москва, Тверская, 1");
     CHECK(address.isSameCity(Address("Москва", "Арбат", "5", "119019")));
@@ -22,7 +22,7 @@ TEST_CASE("Address: создание и сравнение", "[address]") {
     CHECK(address.postalCode() == "125009");
 }
 
-TEST_CASE("Address: некорректные данные", "[address]") {
+TEST_CASE("Address: invalid data", "[address]") {
     CHECK_THROWS_AS(Address("", "Тверская", "1", "125009"), InvalidCustomerDataException);
     CHECK_THROWS_AS(Address("Москва", "", "1", "125009"), InvalidCustomerDataException);
     CHECK_THROWS_AS(Address("Москва", "Тверская", "", "125009"), InvalidCustomerDataException);
@@ -30,7 +30,7 @@ TEST_CASE("Address: некорректные данные", "[address]") {
     CHECK_THROWS_AS(Address("Москва", "Тверская", "1", "12500a"), InvalidCustomerDataException);
 }
 
-TEST_CASE("ContactInfo: данные и маскирование", "[contact]") {
+TEST_CASE("ContactInfo: data and masking", "[contact]") {
     ContactInfo contact = support::contact();
     CHECK(contact.maskedPhone() == "*******4567");
     CHECK(contact.emailDomain() == "example.com");
@@ -38,7 +38,7 @@ TEST_CASE("ContactInfo: данные и маскирование", "[contact]") 
     CHECK(contact.email() == "ivan@example.com");
 }
 
-TEST_CASE("ContactInfo: изменение и проверка", "[contact]") {
+TEST_CASE("ContactInfo: modification and validation", "[contact]") {
     ContactInfo contact = support::contact();
     contact.changePhone("+7 911 000-11-22");
     contact.changeEmail("new@mail.ru");
@@ -48,7 +48,7 @@ TEST_CASE("ContactInfo: изменение и проверка", "[contact]") {
     CHECK_THROWS_AS(contact.changeEmail("broken"), InvalidCustomerDataException);
 }
 
-TEST_CASE("ContactInfo: некорректные значения", "[contact]") {
+TEST_CASE("ContactInfo: invalid values", "[contact]") {
     CHECK_THROWS_AS(ContactInfo("12345", "a@b.ru"), InvalidCustomerDataException);
     CHECK_THROWS_AS(ContactInfo("1234567890123456", "a@b.ru"), InvalidCustomerDataException);
     for (const char* email : {"", "no-at.ru", "@b.ru", "a@b", "a@.ru", "a@b."}) {
@@ -56,7 +56,7 @@ TEST_CASE("ContactInfo: некорректные значения", "[contact]")
     }
 }
 
-TEST_CASE("IdentityDocument: срок действия", "[document]") {
+TEST_CASE("IdentityDocument: validity period", "[document]") {
     IdentityDocument passport("45 01 123456", day(2020, 1, 1), day(2030, 1, 1));
     CHECK(passport.kind() == "Документ");
     CHECK(passport.isValidOn(day(2026, 1, 1)));
@@ -70,7 +70,7 @@ TEST_CASE("IdentityDocument: срок действия", "[document]") {
     CHECK(passport.issueDate() == day(2020, 1, 1));
 }
 
-TEST_CASE("IdentityDocument: продление и ошибки", "[document]") {
+TEST_CASE("IdentityDocument: renewal and errors", "[document]") {
     IdentityDocument passport("45 01 123456", day(2020, 1, 1), day(2030, 1, 1));
     passport.renew(day(2040, 1, 1));
     CHECK(passport.expiryDate() == day(2040, 1, 1));
@@ -79,7 +79,7 @@ TEST_CASE("IdentityDocument: продление и ошибки", "[document]") 
     CHECK_THROWS_AS(IdentityDocument("1", day(2020, 1, 1), day(2020, 1, 1)), InvalidDocumentException);
 }
 
-TEST_CASE("DriverLicense: категории", "[document]") {
+TEST_CASE("DriverLicense: categories", "[document]") {
     const DriverLicense license = support::license("B,C");
     CHECK(license.kind() == "Водительское удостоверение");
     CHECK(license.allowsCategory("B"));
@@ -90,13 +90,13 @@ TEST_CASE("DriverLicense: категории", "[document]") {
     CHECK_THROWS_AS(DriverLicense("1", day(2020, 1, 1), day(2030, 1, 1), ""), InvalidDocumentException);
 }
 
-TEST_CASE("DriverLicense: скорое окончание", "[document]") {
+TEST_CASE("DriverLicense: upcoming expiry", "[document]") {
     const DriverLicense license = support::license();
     CHECK(license.needsRenewalSoon(day(2034, 12, 20), 30));
     CHECK_FALSE(license.needsRenewalSoon(day(2030, 1, 1), 30));
 }
 
-TEST_CASE("LoyaltyCard: баллы и уровни", "[loyalty]") {
+TEST_CASE("LoyaltyCard: points and tiers", "[loyalty]") {
     LoyaltyCard card;
     CHECK(card.tier() == LoyaltyTier::Standard);
     CHECK(card.discountPercent() == 0);
@@ -110,7 +110,7 @@ TEST_CASE("LoyaltyCard: баллы и уровни", "[loyalty]") {
     CHECK(card.totalSpent() == Money::fromUnits(50000));
 }
 
-TEST_CASE("LoyaltyCard: списание баллов", "[loyalty]") {
+TEST_CASE("LoyaltyCard: points redemption", "[loyalty]") {
     LoyaltyCard card;
     card.recordPurchase(Money::fromUnits(1000));
     card.spendPoints(4);
@@ -119,13 +119,13 @@ TEST_CASE("LoyaltyCard: списание баллов", "[loyalty]") {
     CHECK_THROWS_AS(card.spendPoints(0), PaymentException);
 }
 
-TEST_CASE("LoyaltyTier: названия", "[loyalty]") {
+TEST_CASE("LoyaltyTier: names", "[loyalty]") {
     CHECK(toString(LoyaltyTier::Standard) == "Standard");
     CHECK(toString(LoyaltyTier::Silver) == "Silver");
     CHECK(toString(LoyaltyTier::Gold) == "Gold");
 }
 
-TEST_CASE("Customer: возраст и совершеннолетие", "[customer]") {
+TEST_CASE("Customer: age and adulthood", "[customer]") {
     const auto customer = support::customer();
     CHECK(customer->ageOn(day(2026, 5, 17)) == 36);
     CHECK(customer->ageOn(day(2026, 5, 16)) == 35);
@@ -135,7 +135,7 @@ TEST_CASE("Customer: возраст и совершеннолетие", "[custom
     CHECK_FALSE(minor.isAdult(day(2026, 1, 1)));
 }
 
-TEST_CASE("Customer: блокировка и право аренды", "[customer]") {
+TEST_CASE("Customer: blocking and rental eligibility", "[customer]") {
     const auto customer = support::customer();
     CHECK(customer->canRent(support::today()));
     customer->block("Не вернул предмет");
@@ -149,12 +149,12 @@ TEST_CASE("Customer: блокировка и право аренды", "[custome
     CHECK_NOTHROW(customer->requireCanRent(support::today()));
 }
 
-TEST_CASE("Customer: несовершеннолетний не может арендовать", "[customer]") {
+TEST_CASE("Customer: minor cannot rent", "[customer]") {
     const Customer minor(2, "Юный", day(2015, 1, 1), support::contact(), support::address());
     CHECK_THROWS_AS(minor.requireCanRent(support::today()), CustomerBlockedException);
 }
 
-TEST_CASE("Customer: водительское удостоверение", "[customer]") {
+TEST_CASE("Customer: driver's license", "[customer]") {
     const auto customer = support::customer();
     CHECK_FALSE(customer->hasValidLicenseFor("B", support::today()));
     customer->attachLicense(support::license("B"));
@@ -163,7 +163,7 @@ TEST_CASE("Customer: водительское удостоверение", "[cus
     CHECK_FALSE(customer->hasValidLicenseFor("B", day(2040, 1, 1)));
 }
 
-TEST_CASE("Customer: некорректное имя и доступ к данным", "[customer]") {
+TEST_CASE("Customer: invalid name and data access", "[customer]") {
     CHECK_THROWS_AS(Customer(1, "", day(1990, 1, 1), support::contact(), support::address()),
                     InvalidCustomerDataException);
     const auto customer = support::customer(7, "Анна");
@@ -178,7 +178,7 @@ TEST_CASE("Customer: некорректное имя и доступ к данн
     CHECK(constRef.loyalty().totalSpent() == Money::fromUnits(100));
 }
 
-TEST_CASE("CustomerRegistry: регистрация и поиск", "[registry]") {
+TEST_CASE("CustomerRegistry: registration and search", "[registry]") {
     CustomerRegistry registry;
     const auto first = registry.registerCustomer("Иван Петров", day(1990, 1, 1), support::contact(), support::address());
     const auto second = registry.registerCustomer("Анна Смирнова", day(1992, 2, 2), support::contact(), support::address());
@@ -191,7 +191,7 @@ TEST_CASE("CustomerRegistry: регистрация и поиск", "[registry]"
     CHECK(registry.all().size() == 2);
 }
 
-TEST_CASE("CustomerRegistry: блокировка и удаление", "[registry]") {
+TEST_CASE("CustomerRegistry: blocking and removal", "[registry]") {
     CustomerRegistry registry;
     const auto first = registry.registerCustomer("Иван", day(1990, 1, 1), support::contact(), support::address());
     registry.registerCustomer("Анна", day(1992, 2, 2), support::contact(), support::address());

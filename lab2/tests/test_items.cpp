@@ -7,7 +7,7 @@
 
 using namespace rental;
 
-TEST_CASE("Category: параметры и залог", "[category]") {
+TEST_CASE("Category: parameters and deposit", "[category]") {
     const Category category = support::carCategory();
     CHECK(category.name() == "Автомобили");
     CHECK(category.requiredLicense() == "B");
@@ -18,13 +18,13 @@ TEST_CASE("Category: параметры и залог", "[category]") {
     CHECK(support::bikeCategory().depositFor(Money::fromUnits(1000)) == Money::fromUnits(2500));
 }
 
-TEST_CASE("Category: некорректные данные", "[category]") {
+TEST_CASE("Category: invalid data", "[category]") {
     CHECK_THROWS_AS(Category("", "", 10), InvalidItemDataException);
     CHECK_THROWS_AS(Category("Х", "", -1), InvalidItemDataException);
     CHECK_THROWS_AS(Category("Х", "", 201), InvalidItemDataException);
 }
 
-TEST_CASE("ItemStatus: названия", "[item]") {
+TEST_CASE("ItemStatus: names", "[item]") {
     CHECK(toString(ItemStatus::Available) == "Свободен");
     CHECK(toString(ItemStatus::Reserved) == "В резерве");
     CHECK(toString(ItemStatus::Rented) == "В аренде");
@@ -32,7 +32,7 @@ TEST_CASE("ItemStatus: названия", "[item]") {
     CHECK(toString(ItemStatus::Retired) == "Списан");
 }
 
-TEST_CASE("RentalItem: создание и проверка данных", "[item]") {
+TEST_CASE("RentalItem: creation and data validation", "[item]") {
     const auto bike = support::bicycle(5, 400);
     CHECK(bike->id() == 5);
     CHECK(bike->name() == "Trek FX 3");
@@ -45,7 +45,7 @@ TEST_CASE("RentalItem: создание и проверка данных", "[ite
     CHECK_THROWS_AS(Bicycle(1, "X", support::bikeCategory(), Money(0), 54, false), InvalidItemDataException);
 }
 
-TEST_CASE("RentalItem: резервирование и аренда", "[item]") {
+TEST_CASE("RentalItem: reservation and rental", "[item]") {
     const auto bike = support::bicycle();
     bike->reserve();
     CHECK(bike->status() == ItemStatus::Reserved);
@@ -58,7 +58,7 @@ TEST_CASE("RentalItem: резервирование и аренда", "[item]") 
     CHECK_THROWS_AS(bike->markRented(), ItemNotAvailableException);
 }
 
-TEST_CASE("RentalItem: возврат и износ", "[item]") {
+TEST_CASE("RentalItem: return and wear", "[item]") {
     const auto bike = support::bicycle();
     CHECK_THROWS_AS(bike->markReturned(5), InvalidStateException);
     bike->markRented();
@@ -70,13 +70,13 @@ TEST_CASE("RentalItem: возврат и износ", "[item]") {
     CHECK_THROWS_AS(bike->addWear(-1), InvalidItemDataException);
 }
 
-TEST_CASE("RentalItem: аренда из резерва", "[item]") {
+TEST_CASE("RentalItem: rental from reservation", "[item]") {
     const auto bike = support::bicycle();
     bike->reserve();
     CHECK_NOTHROW(bike->markRented());
 }
 
-TEST_CASE("RentalItem: обслуживание и списание", "[item]") {
+TEST_CASE("RentalItem: maintenance and retirement", "[item]") {
     const auto bike = support::bicycle();
     CHECK_THROWS_AS(bike->completeMaintenance(), InvalidStateException);
     bike->addWear(60);
@@ -93,7 +93,7 @@ TEST_CASE("RentalItem: обслуживание и списание", "[item]") 
     CHECK(bike->status() == ItemStatus::Retired);
 }
 
-TEST_CASE("Bicycle: описание и штраф", "[bicycle]") {
+TEST_CASE("Bicycle: description and late fee", "[bicycle]") {
     const auto bike = support::bicycle();
     CHECK(bike->describe() == "Велосипед Trek FX 3, рама 54 см");
     CHECK(bike->frameSizeCm() == 54);
@@ -104,7 +104,7 @@ TEST_CASE("Bicycle: описание и штраф", "[bicycle]") {
     CHECK(electric.describe() == "Электровелосипед Ebike, рама 56 см");
 }
 
-TEST_CASE("Car: описание, пробег и обслуживание", "[car]") {
+TEST_CASE("Car: description, mileage, and maintenance", "[car]") {
     const auto car = support::car();
     CHECK(car->describe() == "Автомобиль Kia Rio [A123BC77], мест: 5");
     CHECK(car->lateFeePerDay() == Money::fromUnits(6000));
@@ -121,13 +121,13 @@ TEST_CASE("Car: описание, пробег и обслуживание", "[c
     CHECK_THROWS_AS(car->addMileage(-5), InvalidItemDataException);
 }
 
-TEST_CASE("Car: некорректные данные", "[car]") {
+TEST_CASE("Car: invalid data", "[car]") {
     CHECK_THROWS_AS(Car(1, "X", support::carCategory(), Money(100), "", 5, 0), InvalidItemDataException);
     CHECK_THROWS_AS(Car(1, "X", support::carCategory(), Money(100), "A1", 0, 0), InvalidItemDataException);
     CHECK_THROWS_AS(Car(1, "X", support::carCategory(), Money(100), "A1", 5, -1), InvalidItemDataException);
 }
 
-TEST_CASE("Tool: мощность и инструктаж", "[tool]") {
+TEST_CASE("Tool: power and training", "[tool]") {
     const Tool drill(4, "Перфоратор", Category("Инструмент", "", 80), Money::fromUnits(700), 1800, true);
     CHECK(drill.describe() == "Инструмент Перфоратор, 1800 Вт");
     CHECK(drill.isHeavyDuty());
@@ -141,7 +141,7 @@ TEST_CASE("Tool: мощность и инструктаж", "[tool]") {
     CHECK(light.trainingFee().isZero());
 }
 
-TEST_CASE("Scooter: батарея", "[scooter]") {
+TEST_CASE("Scooter: battery", "[scooter]") {
     Scooter scooter(6, "Xiaomi Pro", Category("Самокаты", "", 60), Money::fromUnits(400), 25);
     CHECK(scooter.describe() == "Самокат Xiaomi Pro, до 25 км/ч, заряд 100%");
     CHECK(scooter.maxRentalDays() == 7);
@@ -157,7 +157,7 @@ TEST_CASE("Scooter: батарея", "[scooter]") {
     CHECK_THROWS_AS(scooter.drain(-1), InvalidItemDataException);
 }
 
-TEST_CASE("Accessory: наличие и резервирование", "[accessory]") {
+TEST_CASE("Accessory: stock and reservation", "[accessory]") {
     Accessory helmet("Шлем", Money::fromUnits(50), 3);
     CHECK(helmet.available() == 3);
     helmet.reserve(2);
@@ -175,13 +175,13 @@ TEST_CASE("Accessory: наличие и резервирование", "[accesso
     CHECK(helmet.pricePerDay() == Money::fromUnits(50));
 }
 
-TEST_CASE("Accessory: некорректные данные", "[accessory]") {
+TEST_CASE("Accessory: invalid data", "[accessory]") {
     CHECK_THROWS_AS(Accessory("", Money(100), 1), InvalidItemDataException);
     CHECK_THROWS_AS(Accessory("X", Money(-1), 1), InvalidItemDataException);
     CHECK_THROWS_AS(Accessory("X", Money(100), -1), InvalidItemDataException);
 }
 
-TEST_CASE("Inventory: добавление и поиск", "[inventory]") {
+TEST_CASE("Inventory: adding and searching", "[inventory]") {
     Inventory inventory;
     CHECK(inventory.nextFreeId() == 1);
     inventory.add(support::bicycle(1));
@@ -197,7 +197,7 @@ TEST_CASE("Inventory: добавление и поиск", "[inventory]") {
     CHECK(inventory.all().size() == 2);
 }
 
-TEST_CASE("Inventory: статусы и удаление", "[inventory]") {
+TEST_CASE("Inventory: statuses and removal", "[inventory]") {
     Inventory inventory;
     inventory.add(support::bicycle(1, 500));
     inventory.add(support::car(2, 3000));
@@ -212,7 +212,7 @@ TEST_CASE("Inventory: статусы и удаление", "[inventory]") {
     CHECK_THROWS_AS(inventory.remove(2), ItemNotFoundException);
 }
 
-TEST_CASE("Inventory: аксессуары", "[inventory]") {
+TEST_CASE("Inventory: accessories", "[inventory]") {
     Inventory inventory;
     inventory.addAccessory(Accessory("Шлем", Money::fromUnits(50), 2));
     CHECK_THROWS_AS(inventory.addAccessory(Accessory("Шлем", Money::fromUnits(60), 1)), InvalidItemDataException);

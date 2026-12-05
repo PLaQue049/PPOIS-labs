@@ -34,7 +34,7 @@ struct Shop {
 
 }  // namespace
 
-TEST_CASE("Сервис: полный цикл аренды без нарушений", "[service]") {
+TEST_CASE("Service: full rental cycle without violations", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -54,7 +54,7 @@ TEST_CASE("Сервис: полный цикл аренды без наруше�
     CHECK(shop.service.calendar().activeCount() == 0);
 }
 
-TEST_CASE("Сервис: просрочка покрывается залогом", "[service]") {
+TEST_CASE("Service: overdue covered by deposit", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -68,7 +68,7 @@ TEST_CASE("Сервис: просрочка покрывается залого�
     CHECK(shop.service.ledger().totalIncome() == Money::fromUnits(2700));
 }
 
-TEST_CASE("Сервис: просрочка больше залога доплачивается", "[service]") {
+TEST_CASE("Service: overdue exceeding deposit is paid extra", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -78,7 +78,7 @@ TEST_CASE("Сервис: просрочка больше залога допла
     CHECK_FALSE(shop.customer->isBlocked());
 }
 
-TEST_CASE("Сервис: неоплаченный долг блокирует клиента", "[service]") {
+TEST_CASE("Service: unpaid debt blocks customer", "[service]") {
     Shop shop;
     const auto card = shop.card(2800);
     const auto contract = shop.rent(card);
@@ -88,7 +88,7 @@ TEST_CASE("Сервис: неоплаченный долг блокирует к
     CHECK(shop.service.notifications().unreadFor(shop.customer->id()).size() >= 2);
 }
 
-TEST_CASE("Сервис: повреждение со страховкой", "[service]") {
+TEST_CASE("Service: damage with insurance", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -111,7 +111,7 @@ TEST_CASE("Сервис: повреждение со страховкой", "[se
     CHECK(shop.service.maintenance().totalCost() == Money::fromUnits(150));
 }
 
-TEST_CASE("Сервис: повреждение без страховки больше залога", "[service]") {
+TEST_CASE("Service: damage without insurance exceeding deposit", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -122,7 +122,7 @@ TEST_CASE("Сервис: повреждение без страховки бол
     CHECK(card->balance() == Money::fromUnits(CARD_BALANCE - 1500 - 2000));
 }
 
-TEST_CASE("Сервис: отказ оплаты отменяет договор", "[service]") {
+TEST_CASE("Service: payment failure cancels contract", "[service]") {
     Shop shop;
     const auto poor = shop.card(100);
     const auto booking = shop.service.bookItem(shop.customer->id(), 1, support::periodOf(support::today(), 3));
@@ -132,7 +132,7 @@ TEST_CASE("Сервис: отказ оплаты отменяет договор
     CHECK(booking->isActive());
 }
 
-TEST_CASE("Сервис: залог не списался — аренда возвращается", "[service]") {
+TEST_CASE("Service: deposit charge failed - rental is rolled back", "[service]") {
     Shop shop;
     const auto card = shop.card(2000);
     const auto booking = shop.service.bookItem(shop.customer->id(), 1, support::periodOf(support::today(), 3));
@@ -141,7 +141,7 @@ TEST_CASE("Сервис: залог не списался — аренда во�
     CHECK(shop.service.ledger().refundedTotal() == Money::fromUnits(1500));
 }
 
-TEST_CASE("Сервис: нулевой залог", "[service]") {
+TEST_CASE("Service: zero deposit", "[service]") {
     Shop shop;
     const auto free = std::make_shared<Bicycle>(5, "Бесплатный залог", Category("Акция", "", 0), Money::fromUnits(100), 50, false);
     shop.service.inventory().add(free);
@@ -153,7 +153,7 @@ TEST_CASE("Сервис: нулевой залог", "[service]") {
     CHECK(card->balance() == Money::fromUnits(800));
 }
 
-TEST_CASE("Сервис: ограничения при бронировании", "[service]") {
+TEST_CASE("Service: booking restrictions", "[service]") {
     Shop shop;
     shop.service.inventory().add(support::car(2));
     const Period period = support::periodOf(support::today(), 3);
@@ -168,7 +168,7 @@ TEST_CASE("Сервис: ограничения при бронировании"
     CHECK_THROWS_AS(shop.service.bookItem(1, 99, period), ItemNotFoundException);
 }
 
-TEST_CASE("Сервис: расчёт стоимости со скидками и промокодом", "[service]") {
+TEST_CASE("Service: price calculation with discounts and promo code", "[service]") {
     Shop shop;
     const Period period = support::periodOf(support::today(), 3);
     shop.service.addPromoCode(PromoCode("SALE10", 10, support::periodOf(support::today(), 30), 1));
@@ -182,7 +182,7 @@ TEST_CASE("Сервис: расчёт стоимости со скидками �
     CHECK(shop.service.quote(1, 1, period) == Money::fromUnits(1425));
 }
 
-TEST_CASE("Сервис: промокод расходуется при аренде", "[service]") {
+TEST_CASE("Service: promo code is consumed on rental", "[service]") {
     Shop shop;
     shop.service.addPromoCode(PromoCode("ONCE", 10, support::periodOf(support::today(), 30), 1));
     const auto booking = shop.service.bookItem(1, 1, support::periodOf(support::today(), 2));
@@ -191,7 +191,7 @@ TEST_CASE("Сервис: промокод расходуется при арен
     CHECK_THROWS_AS(shop.service.quote(1, 1, support::periodOf(support::today(), 2), "ONCE"), InvalidPromoCodeException);
 }
 
-TEST_CASE("Сервис: смена тарифа", "[service]") {
+TEST_CASE("Service: tariff change", "[service]") {
     Shop shop;
     shop.service.setTariff(Tariff("Недельный", std::make_shared<DiscountPricing>(10, 20), 1));
     CHECK(shop.service.tariff().name() == "Недельный");
@@ -199,7 +199,7 @@ TEST_CASE("Сервис: смена тарифа", "[service]") {
     CHECK(shop.service.tax().vatPercent() == 20);
 }
 
-TEST_CASE("Сервис: условия начала аренды", "[service]") {
+TEST_CASE("Service: rental start conditions", "[service]") {
     Shop shop;
     const auto future = shop.service.bookItem(1, 1, support::periodOf(support::today().addDays(5), 2));
     CHECK_THROWS_AS(shop.service.startRental(future->id(), shop.card()), InvalidPeriodException);
@@ -211,7 +211,7 @@ TEST_CASE("Сервис: условия начала аренды", "[service]")
     CHECK_THROWS_AS(shop.service.startRental(99, shop.card()), BookingNotFoundException);
 }
 
-TEST_CASE("Сервис: продление аренды", "[service]") {
+TEST_CASE("Service: rental extension", "[service]") {
     Shop shop;
     const auto card = shop.card();
     const auto contract = shop.rent(card);
@@ -223,7 +223,7 @@ TEST_CASE("Сервис: продление аренды", "[service]") {
     CHECK_THROWS_AS(shop.service.extendRental(99, 1), ContractNotFoundException);
 }
 
-TEST_CASE("Сервис: продление и страховка неактивного договора", "[service]") {
+TEST_CASE("Service: extension and insurance of inactive contract", "[service]") {
     Shop shop;
     const auto contract = shop.rent(shop.card());
     shop.service.returnItem(contract->id(), ReturnCondition{});
@@ -232,7 +232,7 @@ TEST_CASE("Сервис: продление и страховка неактив
     CHECK_THROWS_AS(shop.service.returnItem(contract->id(), ReturnCondition{}), InvalidStateException);
 }
 
-TEST_CASE("Сервис: отзывы только после аренды", "[service]") {
+TEST_CASE("Service: reviews only after rental", "[service]") {
     Shop shop;
     CHECK_THROWS_AS(shop.service.leaveReview(1, 1, 5, "Хорошо"), InvalidReviewException);
     const auto contract = shop.rent(shop.card());
@@ -243,7 +243,7 @@ TEST_CASE("Сервис: отзывы только после аренды", "[s
     CHECK_THROWS_AS(shop.service.leaveReview(1, 1, 9, "Плохая оценка"), InvalidReviewException);
 }
 
-TEST_CASE("Сервис: время, брони и обслуживание", "[service]") {
+TEST_CASE("Service: time, bookings, and maintenance", "[service]") {
     Shop shop;
     shop.service.bookItem(1, 1, support::periodOf(support::today(), 2));
     shop.service.advanceDays(5);

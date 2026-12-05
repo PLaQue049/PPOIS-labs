@@ -22,7 +22,7 @@ bool contains(const std::string& text, const std::string& part) {
 
 }  // namespace
 
-TEST_CASE("Меню: запуск и выход", "[cli]") {
+TEST_CASE("Menu: startup and exit", "[cli]") {
     const std::string output = runCli("0\n");
     CHECK(contains(output, "=== Прокат ==="));
     CHECK(contains(output, "17. Отправить предмет на обслуживание"));
@@ -30,7 +30,7 @@ TEST_CASE("Меню: запуск и выход", "[cli]") {
     CHECK(contains(runCli(""), "Выберите пункт"));
 }
 
-TEST_CASE("Меню: демо-данные и просмотр", "[cli]") {
+TEST_CASE("Menu: demo data and viewing", "[cli]") {
     const std::string output = runCli("1\n4\n6\n0\n");
     CHECK(contains(output, "Созданы 2 клиента"));
     CHECK(contains(output, "1. Иван Петров, *******4567, Standard"));
@@ -38,7 +38,7 @@ TEST_CASE("Меню: демо-данные и просмотр", "[cli]") {
     CHECK(contains(output, "Автомобиль Kia Rio"));
 }
 
-TEST_CASE("Меню: полный сценарий аренды", "[cli]") {
+TEST_CASE("Menu: full rental scenario", "[cli]") {
     const std::string script =
         "1\n"
         "7\n1\n1\n2026-11-18\n3\n\n"
@@ -67,7 +67,7 @@ TEST_CASE("Меню: полный сценарий аренды", "[cli]") {
     CHECK(contains(output, "Задача обслуживания №1 создана"));
 }
 
-TEST_CASE("Меню: оплата картой и повреждение", "[cli]") {
+TEST_CASE("Menu: card payment and damage", "[cli]") {
     const std::string script =
         "1\n"
         "8\n1\n1\n2026-11-18\n2\n"
@@ -80,7 +80,7 @@ TEST_CASE("Меню: оплата картой и повреждение", "[cli
     CHECK(contains(output, "штрафы 500.00 RUB"));
 }
 
-TEST_CASE("Меню: регистрация клиента и удостоверение", "[cli]") {
+TEST_CASE("Menu: customer registration and identity document", "[cli]") {
     const std::string script =
         "2\nПётр Сидоров\n1985-03-04\n+7 912 555-66-77\npetr@mail.ru\nКазань\nБаумана\n5\n420000\n"
         "3\n1\n99 99 999999\nB\n2020-01-01\n2035-01-01\n"
@@ -92,7 +92,7 @@ TEST_CASE("Меню: регистрация клиента и удостовер
     CHECK(contains(output, "1. Пётр Сидоров"));
 }
 
-TEST_CASE("Меню: добавление предметов всех типов", "[cli]") {
+TEST_CASE("Menu: adding items of all types", "[cli]") {
     const std::string script =
         "5\n1\nВелик\n500\n54\nд\n"
         "5\n2\nАвто\n3000\nA1\n5\n1000\n"
@@ -108,37 +108,37 @@ TEST_CASE("Меню: добавление предметов всех типов
     CHECK(contains(output, "Самокат Самокат, до 25 км/ч"));
 }
 
-TEST_CASE("Меню: просроченных договоров нет", "[cli]") {
+TEST_CASE("Menu: no overdue contracts", "[cli]") {
     CHECK(contains(runCli("13\n0\n"), "Просроченных договоров нет"));
 }
 
-TEST_CASE("Меню: обработка ошибок", "[cli]") {
-    SECTION("неизвестный и нечисловой пункт") {
+TEST_CASE("Menu: error handling", "[cli]") {
+    SECTION("unknown and non-numeric menu item") {
         CHECK(contains(runCli("99\n0\n"), "Нет такого пункта меню"));
         CHECK(contains(runCli("abc\n0\n"), "Нет такого пункта меню"));
         CHECK(contains(runCli("\n0\n"), "Нет такого пункта меню"));
     }
 
-    SECTION("неверное число и дата") {
+    SECTION("invalid number and date") {
         CHECK(contains(runCli("14\nабв\n0\n"), "Ошибка: Ожидалось целое число"));
         CHECK(contains(runCli("7\n1\n1\n2026/11/18\n0\n"), "Ошибка: Дата должна иметь формат"));
     }
 
-    SECTION("неизвестный тип предмета") {
+    SECTION("unknown item type") {
         CHECK(contains(runCli("5\n9\n0\n"), "Ошибка: Нужно выбрать один из предложенных вариантов"));
     }
 
-    SECTION("ошибки предметной области") {
+    SECTION("domain errors") {
         CHECK(contains(runCli("7\n1\n1\n2026-11-18\n3\n\n0\n"), "Ошибка: Клиент не найден"));
         CHECK(contains(runCli("1\n8\n2\n2\n2026-11-18\n3\n0\n"), "Ошибка: Нужны действующие водительские права"));
         CHECK(contains(runCli("2\n\n0\n"), "Ошибка: "));
     }
 
-    SECTION("обрыв ввода посреди команды") {
+    SECTION("input interruption in the middle of a command") {
         CHECK(contains(runCli("14\n"), "Ошибка: Ввод завершён"));
     }
 
-    SECTION("после ошибки меню продолжает работать") {
+    SECTION("menu continues working after an error") {
         CHECK(contains(runCli("14\nабв\n1\n0\n"), "Созданы 2 клиента"));
     }
 }

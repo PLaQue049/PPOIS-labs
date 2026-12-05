@@ -8,7 +8,7 @@
 using namespace rental;
 using support::day;
 
-TEST_CASE("Review: оценки и краткий текст", "[review]") {
+TEST_CASE("Review: ratings and short text", "[review]") {
     const Review good(1, 5, 5, "Отличный велосипед, очень доволен поездкой", support::today());
     CHECK(good.isPositive());
     CHECK_FALSE(good.isNegative());
@@ -26,7 +26,7 @@ TEST_CASE("Review: оценки и краткий текст", "[review]") {
     CHECK_THROWS_AS(Review(1, 5, 6, "x", support::today()), InvalidReviewException);
 }
 
-TEST_CASE("ReviewBoard: средние оценки и рейтинг", "[review]") {
+TEST_CASE("ReviewBoard: average ratings and ranking", "[review]") {
     ReviewBoard board;
     CHECK(board.averageRating(1) == 0.0);
     CHECK(board.positiveShare(1) == 0.0);
@@ -46,7 +46,7 @@ TEST_CASE("ReviewBoard: средние оценки и рейтинг", "[review
     CHECK(board.topRated(10).size() == 3);
 }
 
-TEST_CASE("Notification: прочтение и возраст", "[notification]") {
+TEST_CASE("Notification: read status and age", "[notification]") {
     Notification notification(1, "Привет", support::today());
     CHECK_FALSE(notification.isRead());
     notification.markRead();
@@ -58,7 +58,7 @@ TEST_CASE("Notification: прочтение и возраст", "[notification]"
     CHECK(notification.createdOn() == support::today());
 }
 
-TEST_CASE("NotificationCenter: отправка и очистка", "[notification]") {
+TEST_CASE("NotificationCenter: sending and purging", "[notification]") {
     NotificationCenter center;
     center.send(1, "Первое", support::today());
     center.send(1, "Второе", support::today().addDays(10));
@@ -72,7 +72,7 @@ TEST_CASE("NotificationCenter: отправка и очистка", "[notificati
     CHECK(center.count() == 1);
 }
 
-TEST_CASE("NotificationCenter: уведомление о просрочке", "[notification]") {
+TEST_CASE("NotificationCenter: overdue notification", "[notification]") {
     NotificationCenter center;
     RentalContract contract(5, support::customer(3), support::bicycle(), support::periodOf(day(2026, 11, 18), 2),
                             Money(100), Deposit(Money(10)));
@@ -82,7 +82,7 @@ TEST_CASE("NotificationCenter: уведомление о просрочке", "[
     CHECK(unread[0]->text().find("№5") != std::string::npos);
 }
 
-TEST_CASE("ReportGenerator: пустые данные", "[report]") {
+TEST_CASE("ReportGenerator: empty data", "[report]") {
     const ContractRegistry contracts;
     const Ledger ledger;
     const Inventory inventory;
@@ -95,7 +95,7 @@ TEST_CASE("ReportGenerator: пустые данные", "[report]") {
     CHECK(reports.averageContractPrice().isZero());
 }
 
-TEST_CASE("ReportGenerator: отчёты по данным", "[report]") {
+TEST_CASE("ReportGenerator: reports based on data", "[report]") {
     ContractRegistry contracts;
     Ledger ledger;
     Inventory inventory;

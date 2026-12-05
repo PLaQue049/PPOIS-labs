@@ -8,13 +8,13 @@
 using namespace rental;
 using support::day;
 
-TEST_CASE("FlatPricing: суточный расчёт", "[pricing]") {
+TEST_CASE("FlatPricing: daily calculation", "[pricing]") {
     const FlatPricing pricing;
     CHECK(pricing.price(Money::fromUnits(500), support::periodOf(day(2026, 11, 18), 3)) == Money::fromUnits(1500));
     CHECK(pricing.name() == "Стандартный");
 }
 
-TEST_CASE("DiscountPricing: скидки за длительность", "[pricing]") {
+TEST_CASE("DiscountPricing: duration discounts", "[pricing]") {
     const DiscountPricing pricing(10, 20);
     CHECK(pricing.discountForDays(3) == 0);
     CHECK(pricing.discountForDays(7) == 10);
@@ -28,7 +28,7 @@ TEST_CASE("DiscountPricing: скидки за длительность", "[prici
     CHECK_THROWS_AS(DiscountPricing(5, 101), InvalidPeriodException);
 }
 
-TEST_CASE("SeasonalPricing: наценка в сезон", "[pricing]") {
+TEST_CASE("SeasonalPricing: seasonal surcharge", "[pricing]") {
     const SeasonalPricing pricing(support::periodOf(day(2026, 12, 20), 10), 50);
     const Period inside = support::periodOf(day(2026, 12, 22), 2);
     const Period partly = support::periodOf(day(2026, 12, 28), 5);
@@ -42,7 +42,7 @@ TEST_CASE("SeasonalPricing: наценка в сезон", "[pricing]") {
     CHECK_THROWS_AS(SeasonalPricing(support::periodOf(day(2026, 12, 20), 10), -5), InvalidPeriodException);
 }
 
-TEST_CASE("Tariff: минимальный срок и стратегия", "[tariff]") {
+TEST_CASE("Tariff: minimum term and strategy", "[tariff]") {
     const Tariff tariff("Неделя", std::make_shared<FlatPricing>(), 3);
     CHECK(tariff.name() == "Неделя");
     CHECK(tariff.minDays() == 3);
@@ -52,7 +52,7 @@ TEST_CASE("Tariff: минимальный срок и стратегия", "[tar
     CHECK_THROWS_AS(Tariff("X", std::make_shared<FlatPricing>(), 0), InvalidPeriodException);
 }
 
-TEST_CASE("PromoCode: действие и использование", "[promo]") {
+TEST_CASE("PromoCode: validity and usage", "[promo]") {
     PromoCode promo("SALE20", 20, support::periodOf(day(2026, 11, 1), 30), 2);
     CHECK(promo.isValidOn(day(2026, 11, 18)));
     CHECK_FALSE(promo.isValidOn(day(2026, 12, 31)));
@@ -69,7 +69,7 @@ TEST_CASE("PromoCode: действие и использование", "[promo]"
     CHECK(promo.validPeriod().lengthInDays() == 30);
 }
 
-TEST_CASE("PromoCode: некорректные параметры", "[promo]") {
+TEST_CASE("PromoCode: invalid parameters", "[promo]") {
     const Period valid = support::periodOf(day(2026, 11, 1), 30);
     CHECK_THROWS_AS(PromoCode("", 10, valid, 1), InvalidPromoCodeException);
     CHECK_THROWS_AS(PromoCode("A", 0, valid, 1), InvalidPromoCodeException);
@@ -77,7 +77,7 @@ TEST_CASE("PromoCode: некорректные параметры", "[promo]") {
     CHECK_THROWS_AS(PromoCode("A", 10, valid, 0), InvalidPromoCodeException);
 }
 
-TEST_CASE("TaxCalculator: налог", "[tax]") {
+TEST_CASE("TaxCalculator: tax", "[tax]") {
     const TaxCalculator tax(20);
     CHECK(tax.vatPercent() == 20);
     CHECK(tax.taxFor(Money::fromUnits(1000)) == Money::fromUnits(200));
@@ -87,7 +87,7 @@ TEST_CASE("TaxCalculator: налог", "[tax]") {
     CHECK_THROWS_AS(TaxCalculator(101), InvalidPeriodException);
 }
 
-TEST_CASE("BookingStatus: названия", "[booking]") {
+TEST_CASE("BookingStatus: names", "[booking]") {
     CHECK(toString(BookingStatus::Pending) == "Ожидает подтверждения");
     CHECK(toString(BookingStatus::Confirmed) == "Подтверждена");
     CHECK(toString(BookingStatus::Cancelled) == "Отменена");
@@ -95,7 +95,7 @@ TEST_CASE("BookingStatus: названия", "[booking]") {
     CHECK(toString(BookingStatus::Completed) == "Завершена");
 }
 
-TEST_CASE("Booking: жизненный цикл", "[booking]") {
+TEST_CASE("Booking: lifecycle", "[booking]") {
     Booking booking(1, support::customer(), support::bicycle(), support::periodOf(day(2026, 11, 20), 3), support::today());
     CHECK(booking.status() == BookingStatus::Pending);
     CHECK(booking.isActive());
@@ -112,7 +112,7 @@ TEST_CASE("Booking: жизненный цикл", "[booking]") {
     CHECK(booking.period().lengthInDays() == 3);
 }
 
-TEST_CASE("Booking: отмена и истечение", "[booking]") {
+TEST_CASE("Booking: cancellation and expiration", "[booking]") {
     Booking cancelled(1, support::customer(), support::bicycle(), support::periodOf(day(2026, 11, 20), 3), support::today());
     cancelled.cancel();
     CHECK(cancelled.status() == BookingStatus::Cancelled);
@@ -123,7 +123,7 @@ TEST_CASE("Booking: отмена и истечение", "[booking]") {
     CHECK_FALSE(stale.expireIfStale(support::today().addDays(10)));
 }
 
-TEST_CASE("Booking: конфликт периодов", "[booking]") {
+TEST_CASE("Booking: period conflict", "[booking]") {
     Booking booking(1, support::customer(), support::bicycle(), support::periodOf(day(2026, 11, 20), 3), support::today());
     CHECK(booking.conflictsWith(support::periodOf(day(2026, 11, 22), 2)));
     CHECK_FALSE(booking.conflictsWith(support::periodOf(day(2026, 11, 23), 2)));
@@ -131,7 +131,7 @@ TEST_CASE("Booking: конфликт периодов", "[booking]") {
     CHECK_FALSE(booking.conflictsWith(support::periodOf(day(2026, 11, 22), 2)));
 }
 
-TEST_CASE("BookingCalendar: бронирование и конфликты", "[calendar]") {
+TEST_CASE("BookingCalendar: booking and conflicts", "[calendar]") {
     BookingCalendar calendar;
     const auto customer = support::customer();
     const auto bike = support::bicycle();
@@ -147,7 +147,7 @@ TEST_CASE("BookingCalendar: бронирование и конфликты", "[c
     CHECK_THROWS_AS(calendar.find(7), BookingNotFoundException);
 }
 
-TEST_CASE("BookingCalendar: выборки, отмена, истечение", "[calendar]") {
+TEST_CASE("BookingCalendar: queries, cancellation, expiration", "[calendar]") {
     BookingCalendar calendar;
     const auto first = support::customer(1);
     const auto second = support::customer(2);

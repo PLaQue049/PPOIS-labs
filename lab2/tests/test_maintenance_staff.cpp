@@ -22,7 +22,7 @@ std::shared_ptr<RentalContract> contract() {
 
 }  // namespace
 
-TEST_CASE("ConditionReport: износ и ремонт", "[condition]") {
+TEST_CASE("ConditionReport: wear and repair", "[condition]") {
     const ConditionReport fine = report(20);
     CHECK_FALSE(fine.requiresRepair());
     CHECK(fine.wearIncreaseFrom(5) == 15);
@@ -40,7 +40,7 @@ TEST_CASE("ConditionReport: износ и ремонт", "[condition]") {
     CHECK_THROWS_AS(report(-1), InvalidItemDataException);
 }
 
-TEST_CASE("MaintenanceTask: этапы работ", "[maintenance]") {
+TEST_CASE("MaintenanceTask: work stages", "[maintenance]") {
     MaintenanceTask task(1, 5, "Замена цепи", Money::fromUnits(300), day(2026, 11, 25));
     CHECK_THROWS_AS(task.complete(Money(1)), InvalidStateException);
     task.start();
@@ -56,7 +56,7 @@ TEST_CASE("MaintenanceTask: этапы работ", "[maintenance]") {
     CHECK(task.dueOn() == day(2026, 11, 25));
 }
 
-TEST_CASE("MaintenanceTask: просрочка и перенос", "[maintenance]") {
+TEST_CASE("MaintenanceTask: overdue and postponement", "[maintenance]") {
     MaintenanceTask task(1, 5, "Замена цепи", Money(100), day(2026, 11, 25));
     CHECK_FALSE(task.isOverdueOn(day(2026, 11, 25)));
     CHECK(task.isOverdueOn(day(2026, 11, 26)));
@@ -66,7 +66,7 @@ TEST_CASE("MaintenanceTask: просрочка и перенос", "[maintenance
     CHECK_THROWS_AS(MaintenanceTask(1, 1, "x", Money(-1), day(2026, 11, 25)), InvalidItemDataException);
 }
 
-TEST_CASE("MaintenanceLog: планирование и отчёты", "[maintenance]") {
+TEST_CASE("MaintenanceLog: scheduling and reports", "[maintenance]") {
     MaintenanceLog log;
     log.schedule(1, "Смазка", Money::fromUnits(100), day(2026, 11, 20));
     log.schedule(2, "Тормоза", Money::fromUnits(500), day(2026, 11, 30));
@@ -83,7 +83,7 @@ TEST_CASE("MaintenanceLog: планирование и отчёты", "[maintena
     CHECK_THROWS_AS(log.task(9), InvalidStateException);
 }
 
-TEST_CASE("InsurancePolicy: покрытие", "[insurance]") {
+TEST_CASE("InsurancePolicy: coverage", "[insurance]") {
     const InsurancePolicy policy(1, 7, 80, Money::fromUnits(200), support::periodOf(day(2026, 11, 18), 5));
     CHECK(policy.isActiveOn(day(2026, 11, 20)));
     CHECK_FALSE(policy.isActiveOn(day(2026, 12, 20)));
@@ -99,7 +99,7 @@ TEST_CASE("InsurancePolicy: покрытие", "[insurance]") {
     CHECK_THROWS_AS(InsurancePolicy(1, 1, 101, Money(1), support::periodOf(day(2026, 11, 18), 5)), PaymentException);
 }
 
-TEST_CASE("DamageClaim: рассмотрение", "[claim]") {
+TEST_CASE("DamageClaim: review", "[claim]") {
     DamageClaim claim(1, 7, report(50, true), Money::fromUnits(500));
     CHECK(claim.status() == ClaimStatus::Open);
     claim.assess(Money::fromUnits(600));
@@ -114,7 +114,7 @@ TEST_CASE("DamageClaim: рассмотрение", "[claim]") {
     CHECK(claim.report().isDamaged());
 }
 
-TEST_CASE("DamageClaim: погашение из залога и страховки", "[claim]") {
+TEST_CASE("DamageClaim: settlement from deposit and insurance", "[claim]") {
     Deposit deposit(Money::fromUnits(400));
     deposit.hold();
     DamageClaim claim(1, 7, report(50, true), Money::fromUnits(1000));
@@ -127,7 +127,7 @@ TEST_CASE("DamageClaim: погашение из залога и страховк
     CHECK(claim.status() == ClaimStatus::Settled);
 }
 
-TEST_CASE("DamageClaim: без страховки", "[claim]") {
+TEST_CASE("DamageClaim: without insurance", "[claim]") {
     Deposit deposit(Money::fromUnits(400));
     deposit.hold();
     DamageClaim claim(1, 7, report(50, true), Money::fromUnits(300));
@@ -136,7 +136,7 @@ TEST_CASE("DamageClaim: без страховки", "[claim]") {
     CHECK(deposit.withheld() == Money::fromUnits(300));
 }
 
-TEST_CASE("DamageClaim: страховка не действует", "[claim]") {
+TEST_CASE("DamageClaim: insurance not active", "[claim]") {
     Deposit deposit(Money::fromUnits(100));
     deposit.hold();
     DamageClaim claim(1, 7, report(50, true), Money::fromUnits(300));
@@ -145,7 +145,7 @@ TEST_CASE("DamageClaim: страховка не действует", "[claim]") 
     CHECK(claim.settle(deposit, &expired, support::today()) == Money::fromUnits(200));
 }
 
-TEST_CASE("Employee: стаж, оклад, увольнение", "[employee]") {
+TEST_CASE("Employee: tenure, salary, dismissal", "[employee]") {
     Employee worker(1, "Пётр", "Кассир", Money::fromUnits(40000), day(2020, 6, 1));
     CHECK(worker.yearsOfService(day(2026, 6, 1)) == 6);
     CHECK(worker.yearsOfService(day(2026, 5, 31)) == 5);
@@ -164,13 +164,13 @@ TEST_CASE("Employee: стаж, оклад, увольнение", "[employee]") 
     CHECK(worker.hiredOn() == day(2020, 6, 1));
 }
 
-TEST_CASE("Employee: некорректные данные", "[employee]") {
+TEST_CASE("Employee: invalid data", "[employee]") {
     CHECK_THROWS_AS(Employee(1, "", "Кассир", Money(1), day(2020, 1, 1)), InvalidCustomerDataException);
     CHECK_THROWS_AS(Employee(1, "П", "", Money(1), day(2020, 1, 1)), InvalidCustomerDataException);
     CHECK_THROWS_AS(Employee(1, "П", "К", Money(0), day(2020, 1, 1)), InvalidCustomerDataException);
 }
 
-TEST_CASE("Manager: утверждение скидок и аренды", "[manager]") {
+TEST_CASE("Manager: approval of discounts and rentals", "[manager]") {
     Manager manager(2, "Ольга", Money::fromUnits(80000), day(2018, 1, 1), 15);
     CHECK(manager.position() == "Менеджер");
     CHECK(manager.canApproveDiscount(15));
@@ -190,7 +190,7 @@ TEST_CASE("Manager: утверждение скидок и аренды", "[mana
     CHECK_FALSE(manager.approveRental(*customer, *bike, support::today()));
 }
 
-TEST_CASE("Technician: осмотр и обслуживание", "[technician]") {
+TEST_CASE("Technician: inspection and maintenance", "[technician]") {
     Technician technician(3, "Сергей", Money::fromUnits(60000), day(2019, 1, 1), "Велосипеды");
     const auto bike = support::bicycle();
     CHECK(technician.position() == "Техник");
@@ -206,7 +206,7 @@ TEST_CASE("Technician: осмотр и обслуживание", "[technician]"
     CHECK_THROWS_AS(technician.inspect(*bike, support::today()), InvalidStateException);
 }
 
-TEST_CASE("Technician: выполнение ремонта", "[technician]") {
+TEST_CASE("Technician: performing repairs", "[technician]") {
     Technician technician(3, "Сергей", Money::fromUnits(60000), day(2019, 1, 1), "Велосипеды");
     const auto bike = support::bicycle();
     bike->sendToMaintenance();
@@ -216,7 +216,7 @@ TEST_CASE("Technician: выполнение ремонта", "[technician]") {
     CHECK(bike->isAvailable());
 }
 
-TEST_CASE("RentalPoint: персонал и режим работы", "[point]") {
+TEST_CASE("RentalPoint: staff and working hours", "[point]") {
     RentalPoint point("Центр", support::address(), 9, 21);
     CHECK(point.isOpenAt(9));
     CHECK(point.isOpenAt(20));
@@ -238,7 +238,7 @@ TEST_CASE("RentalPoint: персонал и режим работы", "[point]")
     CHECK_THROWS_AS(point.dismiss(99), InvalidStateException);
 }
 
-TEST_CASE("RentalPoint: данные и склад", "[point]") {
+TEST_CASE("RentalPoint: data and inventory", "[point]") {
     RentalPoint point("Центр", support::address(), 9, 21);
     point.inventory().add(support::bicycle());
     const RentalPoint& constRef = point;
@@ -253,7 +253,7 @@ TEST_CASE("RentalPoint: данные и склад", "[point]") {
     CHECK_THROWS_AS(RentalPoint("X", support::address(), -1, 9), InvalidPeriodException);
 }
 
-TEST_CASE("HandoverAct: подпись", "[handover]") {
+TEST_CASE("HandoverAct: signing", "[handover]") {
     const auto employee = std::make_shared<Employee>(2, "Пётр", "Кассир", Money::fromUnits(40000), day(2020, 1, 1));
     HandoverAct act(contract(), employee, report(10, true), support::today());
     CHECK_FALSE(act.isSigned());
@@ -271,7 +271,7 @@ TEST_CASE("HandoverAct: подпись", "[handover]") {
     CHECK_FALSE(second.hasDamage());
 }
 
-TEST_CASE("ReturnReport: просрочка и штрафы", "[return]") {
+TEST_CASE("ReturnReport: overdue and penalties", "[return]") {
     ReturnReport onTime(contract(), day(2026, 11, 22), report());
     CHECK_FALSE(onTime.isLate());
     CHECK(onTime.lateDays() == 0);

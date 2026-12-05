@@ -1,6 +1,7 @@
 #include "Feedback.h"
 
 #include <algorithm>
+#include <iterator>
 #include <map>
 
 #include "Exceptions.h"

@@ -17,7 +17,7 @@ std::shared_ptr<RentalContract> makeContract(const std::shared_ptr<RentalItem>& 
 
 }  // namespace
 
-TEST_CASE("CashMethod: приём и возврат наличных", "[payment]") {
+TEST_CASE("CashMethod: cash receipt and refund", "[payment]") {
     CashMethod cash;
     cash.charge(Money::fromUnits(500));
     CHECK(cash.collected() == Money::fromUnits(500));
@@ -28,7 +28,7 @@ TEST_CASE("CashMethod: приём и возврат наличных", "[payment
     CHECK_THROWS_AS(cash.refund(Money::fromUnits(1000)), PaymentException);
 }
 
-TEST_CASE("CardMethod: списание и пополнение", "[payment]") {
+TEST_CASE("CardMethod: charging and topping up", "[payment]") {
     CardMethod card("4111111111111111", "IVAN PETROV", Money::fromUnits(1000));
     card.charge(Money::fromUnits(400));
     CHECK(card.balance() == Money::fromUnits(600));
@@ -42,13 +42,13 @@ TEST_CASE("CardMethod: списание и пополнение", "[payment]") {
     CHECK_THROWS_AS(card.topUp(Money()), PaymentException);
 }
 
-TEST_CASE("CardMethod: некорректная карта", "[payment]") {
+TEST_CASE("CardMethod: invalid card", "[payment]") {
     CHECK_THROWS_AS(CardMethod("123", "X", Money()), PaymentException);
     CHECK_THROWS_AS(CardMethod("41111111111111aa", "X", Money()), PaymentException);
     CHECK_THROWS_AS(CardMethod("4111111111111111", "", Money()), PaymentException);
 }
 
-TEST_CASE("Payment: проведение платежа", "[payment]") {
+TEST_CASE("Payment: processing a payment", "[payment]") {
     auto card = std::make_shared<CardMethod>("4111111111111111", "X", Money::fromUnits(1000));
     Payment payment(1, 7, Money::fromUnits(400), card, support::today());
     CHECK(payment.status() == PaymentStatus::Pending);
@@ -67,7 +67,7 @@ TEST_CASE("Payment: проведение платежа", "[payment]") {
     CHECK(payment.paidOn() == support::today());
 }
 
-TEST_CASE("Payment: отказ и зачёт из залога", "[payment]") {
+TEST_CASE("Payment: failure and settlement from deposit", "[payment]") {
     auto card = std::make_shared<CardMethod>("4111111111111111", "X", Money::fromUnits(100));
     Payment failing(1, 1, Money::fromUnits(400), card, support::today());
     CHECK_THROWS_AS(failing.process(), InsufficientFundsException);
@@ -79,7 +79,7 @@ TEST_CASE("Payment: отказ и зачёт из залога", "[payment]") {
     CHECK(card->balance() == Money::fromUnits(100));
 }
 
-TEST_CASE("Deposit: приём, удержание, возврат", "[deposit]") {
+TEST_CASE("Deposit: holding, withholding, release", "[deposit]") {
     Deposit deposit(Money::fromUnits(1000));
     CHECK(deposit.status() == DepositStatus::NotHeld);
     CHECK_THROWS_AS(deposit.withhold(Money(1)), DepositException);
@@ -98,7 +98,7 @@ TEST_CASE("Deposit: приём, удержание, возврат", "[deposit]"
     CHECK_THROWS_AS(Deposit(Money(-1)), DepositException);
 }
 
-TEST_CASE("Penalty: штрафы", "[penalty]") {
+TEST_CASE("Penalty: penalties", "[penalty]") {
     Penalty late = Penalty::forLateReturn(5, Money::fromUnits(600), 3);
     CHECK(late.amount() == Money::fromUnits(1800));
     CHECK(late.reason() == "Просрочка возврата, дней: 3");
@@ -111,7 +111,7 @@ TEST_CASE("Penalty: штрафы", "[penalty]") {
     CHECK_THROWS_AS(Penalty(1, "x", Money(-1)), PaymentException);
 }
 
-TEST_CASE("InvoiceLine и Invoice: строки и итоги", "[invoice]") {
+TEST_CASE("InvoiceLine and Invoice: lines and totals", "[invoice]") {
     CHECK(InvoiceLine("Скидка", Money(-100)).isDiscount());
     CHECK_FALSE(InvoiceLine("Аренда", Money(100)).isDiscount());
     Invoice invoice(1, 7, support::today());
@@ -129,7 +129,7 @@ TEST_CASE("InvoiceLine и Invoice: строки и итоги", "[invoice]") {
     CHECK(invoice.issuedOn() == support::today());
 }
 
-TEST_CASE("Invoice: оплата", "[invoice]") {
+TEST_CASE("Invoice: payment", "[invoice]") {
     Invoice invoice(1, 7, support::today());
     invoice.addLine("Аренда", Money(100));
     CHECK_FALSE(invoice.isPaid());
@@ -139,7 +139,7 @@ TEST_CASE("Invoice: оплата", "[invoice]") {
     CHECK_THROWS_AS(invoice.addLine("Ещё", Money(1)), InvalidStateException);
 }
 
-TEST_CASE("Ledger: учёт платежей", "[ledger]") {
+TEST_CASE("Ledger: payment accounting", "[ledger]") {
     Ledger ledger;
     CHECK(ledger.nextPaymentId() == 1);
     auto cash = std::make_shared<CashMethod>();
@@ -160,14 +160,14 @@ TEST_CASE("Ledger: учёт платежей", "[ledger]") {
     CHECK(ledger.paymentsOf(99).empty());
 }
 
-TEST_CASE("ContractStatus: названия", "[contract]") {
+TEST_CASE("ContractStatus: names", "[contract]") {
     CHECK(toString(ContractStatus::Draft) == "Черновик");
     CHECK(toString(ContractStatus::Active) == "Действует");
     CHECK(toString(ContractStatus::Closed) == "Закрыт");
     CHECK(toString(ContractStatus::Cancelled) == "Отменён");
 }
 
-TEST_CASE("RentalContract: жизненный цикл", "[contract]") {
+TEST_CASE("RentalContract: lifecycle", "[contract]") {
     const auto contract = makeContract(support::bicycle());
     CHECK(contract->status() == ContractStatus::Draft);
     CHECK_THROWS_AS(contract->close(support::today()), InvalidStateException);
@@ -180,7 +180,7 @@ TEST_CASE("RentalContract: жизненный цикл", "[contract]") {
     CHECK(contract->overdueDays(day(2027, 1, 1)) == 0);
 }
 
-TEST_CASE("RentalContract: отмена черновика и доступ к данным", "[contract]") {
+TEST_CASE("RentalContract: draft cancellation and data access", "[contract]") {
     const auto contract = makeContract(support::bicycle());
     contract->cancel();
     CHECK(contract->status() == ContractStatus::Cancelled);
@@ -194,7 +194,7 @@ TEST_CASE("RentalContract: отмена черновика и доступ к д
     CHECK(contract->plannedDays() == 5);
 }
 
-TEST_CASE("RentalContract: сроки и просрочка", "[contract]") {
+TEST_CASE("RentalContract: terms and overdue", "[contract]") {
     const auto contract = makeContract(support::bicycle());
     contract->activate();
     CHECK(contract->remainingDays(day(2026, 11, 20)) == 3);
@@ -205,7 +205,7 @@ TEST_CASE("RentalContract: сроки и просрочка", "[contract]") {
     CHECK(contract->isOverdueOn(day(2026, 11, 24)));
 }
 
-TEST_CASE("RentalContract: продление", "[contract]") {
+TEST_CASE("RentalContract: extension", "[contract]") {
     const auto contract = makeContract(support::bicycle());
     CHECK_THROWS_AS(contract->extend(2, Money(100)), InvalidStateException);
     contract->activate();
@@ -216,7 +216,7 @@ TEST_CASE("RentalContract: продление", "[contract]") {
     CHECK_THROWS_AS(contract->extend(40, Money(1)), InvalidPeriodException);
 }
 
-TEST_CASE("ContractRegistry: хранение и выборки", "[contract]") {
+TEST_CASE("ContractRegistry: storage and queries", "[contract]") {
     ContractRegistry registry;
     const auto customer = support::customer(1);
     const auto bike = support::bicycle(1);
