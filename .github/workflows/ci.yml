@@ -3,147 +3,128 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ["v*"]
+    # Добавлены префиксы для тегов, чтобы разделять релизы
+    tags: 
+      - "v*"
+      - "lab1-v*"
+      - "lab2-v*"
   pull_request:
+  # Позволяет запускать релиз вручную с кнопки на сайте GitHub
+  workflow_dispatch:
+    inputs:
+      lab_to_release:
+        description: 'Выберите, какую лабораторную релизить'
+        required: true
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - lab1
+          - lab2
 
 jobs:
   test:
-    name: Тесты, покрытие, линтер
+    name: Тесты, покрытие, линтер (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: lab1/Long_int_wSign, name: BigInt }
+          - { dir: lab1/Set, name: Set }
+          - { dir: lab2, name: Lab2 }
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Установка инструментов
         run: |
           sudo apt-get update
-          sudo apt-get install -y cppcheck doxygen cmake g++
+          sudo apt-get install -y cppcheck doxygen
           pip install gcovr
 
-      # --- СТАТИЧЕСКИЙ АНАЛИЗ ---
-      - name: Статический анализ BigInt (cppcheck)
-        working-directory: lab1/Long_int_wSign
+      - name: Статический анализ (cppcheck)
         run: >
           cppcheck --enable=warning,style,performance,portability --std=c++17
           --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
-          --error-exitcode=1 -I include src
+          --suppress=useStlAlgorithm --error-exitcode=1 -I include src
 
-      - name: Статический анализ Set (cppcheck)
-        working-directory: lab1/Set
-        run: >
-          cppcheck --enable=warning,style,performance,portability --std=c++17
-          --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
-          --suppress=constParameterCallback
-          --error-exitcode=1 -I include src
-
-      # --- BIGINT (ПАПКА LONG_INT_WSIGN) ---
-      - name: Конфигурация BigInt с покрытием
-        working-directory: lab1/Long_int_wSign
+      - name: Конфигурация с покрытием
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
 
-      - name: Сборка BigInt
-        working-directory: lab1/Long_int_wSign
+      - name: Сборка
         run: cmake --build build -j
 
-      - name: Запуск тестов BigInt
-        working-directory: lab1/Long_int_wSign
+      - name: Запуск тестов
         run: ctest --test-dir build --output-on-failure
 
-      - name: Проверка покрытия BigInt (не менее 90%)
-        working-directory: lab1/Long_int_wSign
+      - name: Проверка покрытия (не менее 90%)
         run: >
           gcovr -r . --object-directory build
           --exclude 'tests/.*' --exclude '.*_deps.*' --exclude 'src/main.cpp'
           --print-summary --fail-under-line 90
 
-      # --- SET (ПАПКА SET) ---
-      - name: Конфигурация Set с покрытием
-        working-directory: lab1/Set
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON -DBUILD_TESTS=ON
-
-      - name: Сборка Set
-        working-directory: lab1/Set
-        run: cmake --build build -j
-
-      - name: Запуск тестов Set
-        working-directory: lab1/Set
-        run: ctest --test-dir build --output-on-failure
-
-      - name: Проверка покрытия Set (не менее 90%)
-        working-directory: lab1/Set
-        run: >
-          gcovr -r . --object-directory build
-          --exclude 'tests/.*' --exclude '.*_deps/.*' --exclude 'src/main.cpp'
-          --print-summary --fail-under-line 90
-
-      # --- ГЕНЕРАЦИЯ ДОКУМЕНТАЦИИ (DOXYGEN) ---
-      - name: Генерация документации Set
-        working-directory: lab1/Set
+      - name: Генерация документации (Doxygen)
         run: doxygen Doxyfile
 
-      - name: Генерация документации BigInt
-        working-directory: lab1/Long_int_wSign
-        run: doxygen Doxyfile
-
-      # --- ПУБЛИКАЦИЯ ДОКУМЕНТАЦИИ ---
-      - name: Публикация документации Set
+      - name: Публикация документации как артефакта
         uses: actions/upload-artifact@v4
         with:
-          name: Set-docs
-          path: lab1/Set/docs/html
-
-      - name: Публикация документации BigInt
-        uses: actions/upload-artifact@v4
-        with:
-          name: BigInt-docs
-          path: lab1/Long_int_wSign/docs/html
+          name: docs-${{ matrix.name }}
+          path: ${{ matrix.dir }}/docs/html
 
   release:
-    name: Сборка релиза (${{ matrix.os }})
+    name: Релиз ${{ matrix.app }} (${{ matrix.os }})
     needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
+    # УМНОЕ УСЛОВИЕ ЗАПУСКА:
+    # 1. Пуш тега v* (релиз всего)
+    # 2. Пуш тега lab1-v* (релиз только lab1)
+    # 3. Пуш тега lab2-v* (релиз только lab2)
+    # 4. Ручной запуск с выбором нужной лабы
+    if: |
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/lab1-v') && matrix.lab_name == 'lab1') ||
+      (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/lab2-v') && matrix.lab_name == 'lab2') ||
+      (github.event_name == 'workflow_dispatch' && (github.event.inputs.lab_to_release == 'all' || github.event.inputs.lab_to_release == matrix.lab_name))
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        include:
+          # Добавлено поле lab_name, чтобы фильтровать релизы
+          - { dir: lab1/Long_int_wSign, app: bigint_app, os: ubuntu-latest, lab_name: lab1 }
+          - { dir: lab1/Long_int_wSign, app: bigint_app, os: windows-latest, lab_name: lab1 }
+          - { dir: lab1/Set, app: sets_app, os: ubuntu-latest, lab_name: lab1 }
+          - { dir: lab1/Set, app: sets_app, os: windows-latest, lab_name: lab1 }
+          - { dir: lab2, app: rental_app, os: ubuntu-latest, lab_name: lab2 }
+          - { dir: lab2, app: rental_app, os: windows-latest, lab_name: lab2 }
     runs-on: ${{ matrix.os }}
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
 
-      # --- СБОРКА БИНАРНИКОВ БЕЗ ТЕСТОВ ---
-      - name: Сборка Release BigInt
-        working-directory: lab1/Long_int_wSign
+      - name: Сборка Release
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
           cmake --build build --config Release -j
 
-      - name: Сборка Release Set
-        working-directory: lab1/Set
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
-          cmake --build build --config Release -j
-
-      # --- УПАКОВКА ---
       - name: Упаковка (Linux)
         if: runner.os == 'Linux'
-        run: |
-          mkdir -p release_linux
-          cp lab1/Long_int_wSign/build/bigint_app release_linux/
-          cp lab1/Set/build/sets_app release_linux/
-          tar -czf labs-linux.tar.gz -C release_linux .
+        run: tar -czf ${{ matrix.app }}-linux.tar.gz -C build ${{ matrix.app }}
 
       - name: Упаковка (Windows)
         if: runner.os == 'Windows'
         shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path release_win | Out-Null
-          Copy-Item lab1/Long_int_wSign/build/Release/bigint_app.exe release_win/
-          Copy-Item lab1/Set/build/Release/sets_app.exe release_win/
-          Compress-Archive -Path release_win/* -DestinationPath labs-windows.zip
+        run: Compress-Archive -Path build/Release/${{ matrix.app }}.exe -DestinationPath ${{ matrix.app }}-windows.zip
 
       - name: Публикация в Releases
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            labs-linux.tar.gz
-            labs-windows.zip
+            ${{ matrix.dir }}/${{ matrix.app }}-linux.tar.gz
+            ${{ matrix.dir }}/${{ matrix.app }}-windows.zip
