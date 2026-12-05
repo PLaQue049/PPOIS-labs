@@ -102,6 +102,7 @@ ConditionReport Technician::inspect(const RentalItem& item, const Date& date) {
 }
 
 void Technician::performMaintenance(MaintenanceTask& task, RentalItem& item, const Money& actualCost) {
+    ++inspectionsDone_;
     task.start();
     item.completeMaintenance();
     task.complete(actualCost);
