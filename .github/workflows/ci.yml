@@ -36,30 +36,38 @@ jobs:
         working-directory: ${{ matrix.dir }}
     steps:
       - uses: actions/checkout@v4
+
       - name: Установка инструментов
         run: |
           sudo apt-get update
           sudo apt-get install -y cppcheck doxygen
           pip install gcovr
+
       - name: Статический анализ (cppcheck)
         run: >
           cppcheck --enable=warning,style,performance,portability --std=c++17
           --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
           --suppress=useStlAlgorithm --suppress=constParameterCallback
           --error-exitcode=1 -I include src
+
       - name: Конфигурация с покрытием
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
+
       - name: Сборка
         run: cmake --build build -j
+
       - name: Запуск тестов
         run: ctest --test-dir build --output-on-failure
+
       - name: Проверка покрытия (не менее 90%)
         run: >
           gcovr -r . --object-directory build
           --exclude 'tests/.*' --exclude '.*_deps.*' --exclude 'src/main.cpp'
           --print-summary --fail-under-line 90
+
       - name: Генерация документации (Doxygen)
         run: doxygen Doxyfile
+
       - name: Публикация документации как артефакта
         uses: actions/upload-artifact@v4
         with:
@@ -91,6 +99,10 @@ jobs:
       run:
         working-directory: ${{ matrix.dir }}
     steps:
+      # 1. Скачиваем код, чтобы папки существовали
+      - uses: actions/checkout@v4
+
+      # 2. Проверяем, нужно ли собирать именно эту лабу
       - name: Проверка необходимости сборки
         id: check
         shell: bash
@@ -101,9 +113,7 @@ jobs:
           (startsWith(github.ref, 'refs/tags/lab2-v') && matrix.lab_name == 'lab2') ||
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.lab_to_release == 'all' || github.event.inputs.lab_to_release == matrix.lab_name))
 
-      - uses: actions/checkout@v4
-        if: steps.check.outputs.continue == 'true'
-
+      # 3. Дальше шаги выполняются только если проверка прошла
       - name: Сборка Release
         if: steps.check.outputs.continue == 'true'
         run: |
