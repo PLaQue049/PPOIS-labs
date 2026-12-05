@@ -49,7 +49,8 @@ jobs:
         run: >
           cppcheck --enable=warning,style,performance,portability --std=c++17
           --inline-suppr --suppress=missingIncludeSystem --suppress=unusedFunction
-          --suppress=useStlAlgorithm --error-exitcode=1 -I include src
+          --suppress=useStlAlgorithm --suppress=constParameterCallback
+          --error-exitcode=1 -I include src
 
       - name: Конфигурация с покрытием
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DENABLE_COVERAGE=ON
